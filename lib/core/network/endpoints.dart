@@ -1,5 +1,5 @@
-/// Every path from the API contract (library-backend/docs/api/openapi.yaml).
-/// Names follow each operationId. Change the contract first, then this file.
+/// Every API path, as listed in library-backend/docs/api/API.md
+/// (also at https://library.almanarsoft.com/docs/).
 class Endpoints {
   Endpoints._();
 
@@ -14,7 +14,6 @@ class Endpoints {
       '/profile'; // GET getProfile, POST updateProfile (multipart)
   static const changePassword = '/profile/password';
   static const updateLocale = '/profile/locale';
-  static const updateFcmToken = '/profile/fcm-token';
 
   // Catalog
   static const categories = '/categories';
@@ -42,9 +41,6 @@ class Endpoints {
   static const unreadNotificationsCount = '/notifications/unread-count';
   static String markNotificationRead(String id) => '/notifications/$id/read';
   static const markAllNotificationsRead = '/notifications/read-all';
-
-  // Stats
-  static const myStats = '/stats';
 
   // System
   static const health = '/health';
