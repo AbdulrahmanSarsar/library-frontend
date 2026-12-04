@@ -8,6 +8,8 @@
 
 ## التشغيل
 
+كل الفريق لازم يستخدم **Flutter 3.47.9**، وهي نفس النسخة اللي بيستخدمها الـ CI. تأكّد منها بـ `flutter --version`.
+
 ```bash
 flutter pub get
 # على المحاكي مع الباك المحلي (php artisan serve)
