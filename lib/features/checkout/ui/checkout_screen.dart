@@ -1,0 +1,437 @@
+import 'package:flutter/material.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/checkout/ui/order_success_screen.dart';
+
+class CheckoutScreen extends StatefulWidget {
+  final int totalBooks;
+  final int totalPrice;
+
+  const CheckoutScreen({
+    super.key,
+    this.totalBooks = 3,
+    this.totalPrice = 7500,
+  });
+
+  @override
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  // 0: نقداً عند التسليم، 1: بطاقة مصرفية، 2: محفظة إلكترونية
+  int _selectedPaymentMethod = 1;
+
+  final TextEditingController _cardHolderController = TextEditingController(
+    text: 'Sara A.',
+  );
+  final TextEditingController _last4DigitsController = TextEditingController(
+    text: '4821',
+  );
+
+  @override
+  void dispose() {
+    _cardHolderController.dispose();
+    _last4DigitsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.lightest,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: Padding(
+          padding: const EdgeInsets.all(6.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.darkest.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: AppColors.darkest,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: const Text(
+          'Checkout',
+          style: TextStyle(
+            color: AppColors.darkest,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. قسم موقع التسليم
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Delivery Location',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkest,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    // لاحقاً: فتح واجهة اختيار الموقع على الخريطة
+                  },
+                  child: const Text(
+                    'Change',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            PremiumCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  // معاينة الخريطة المصغرة
+                  Container(
+                    height: 110,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: AppColors.mapBackground,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // خطوط تزيينية تحاكي الخريطة
+                        Positioned.fill(
+                          child: CustomPaint(painter: _MapGridPainter()),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.location_on_rounded,
+                            color: AppColors.primary,
+                            size: 32,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightest,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Damascus - Al-Mazzeh - Next to the Mosque',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.darkest,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Detected from your current location',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // 2. قسم طريقة الدفع
+            const Text(
+              'Payment Method',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkest,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // الخيار 0: نقداً عند التسليم
+            _buildPaymentOptionCard(
+              index: 0,
+              icon: Icons.payments_outlined,
+              title: 'Cash on Delivery',
+              subtitle: 'Pay when you receive the books',
+            ),
+            const SizedBox(height: 10),
+
+            // الخيار 1: بطاقة مصرفية (مع حقول الإدخال عند التحديد)
+            _buildPaymentOptionCard(
+              index: 1,
+              icon: Icons.credit_card_rounded,
+              title: 'Bank Card',
+              subtitle: 'We only save the last 4 digits',
+              expandedChild: _selectedPaymentMethod == 1
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: _buildMiniField(
+                              label: 'Cardholder Name',
+                              controller: _cardHolderController,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 1,
+                            child: _buildMiniField(
+                              label: 'Last 4 digits',
+                              controller: _last4DigitsController,
+                              isNumber: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 10),
+
+            // الخيار 2: محفظة إلكترونية
+            _buildPaymentOptionCard(
+              index: 2,
+              icon: Icons.account_balance_wallet_outlined,
+              title: 'E-Wallet',
+              subtitle: 'Pay using your wallet number',
+            ),
+
+            const SizedBox(height: 22),
+
+            // 3. شريط المجموع النهائي
+            PremiumCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total (${widget.totalBooks} books)',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.dark,
+                    ),
+                  ),
+                  Text(
+                    '${widget.totalPrice} SYP',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkest,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 18),
+
+            // 4. زر تأكيد الطلب
+            PremiumButton(
+              text: 'Confirm Order',
+              icon: Icons.check_rounded,
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const OrderSuccessScreen()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaymentOptionCard({
+    required int index,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    Widget? expandedChild,
+  }) {
+    final bool isSelected = _selectedPaymentMethod == index;
+
+    return PremiumCard(
+      onTap: () => setState(() => _selectedPaymentMethod = index),
+      padding: const EdgeInsets.all(14),
+      radius: 22,
+      side: BorderSide(
+        color: isSelected ? AppColors.primary : Colors.transparent,
+        width: 1.5,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.lightest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkest,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                color: isSelected ? AppColors.primary : Colors.black26,
+              ),
+            ],
+          ),
+          if (expandedChild != null) expandedChild,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMiniField({
+    required String label,
+    required TextEditingController controller,
+    bool isNumber = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.dark,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextField(
+          controller: controller,
+          keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+          maxLength: isNumber ? 4 : null,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.darkest,
+          ),
+          decoration: InputDecoration(
+            counterText: '',
+            filled: true,
+            fillColor: AppColors.lightest.withValues(alpha: 0.5),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MapGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.7)
+      ..strokeWidth = 6;
+    canvas.drawLine(
+      Offset(0, size.height * 0.4),
+      Offset(size.width, size.height * 0.6),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.35, 0),
+      Offset(size.width * 0.45, size.height),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
