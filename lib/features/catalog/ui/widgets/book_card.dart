@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/core/theme/app_colors.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
 
 class BookCard extends StatelessWidget {
   const BookCard({

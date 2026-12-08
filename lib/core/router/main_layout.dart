@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/ui/home_screen.dart';
-import 'package:library_app/ui/search_screen.dart';
-import 'package:library_app/ui/cart_screen.dart';
-import 'package:library_app/ui/orders_screen.dart';
-import 'package:library_app/core/widget/apple_tab_bar.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/apple_tab_bar.dart';
+import 'package:library_app/features/basket/ui/basket_screen.dart';
+import 'package:library_app/features/home/ui/home_screen.dart';
+import 'package:library_app/features/orders/ui/orders_screen.dart';
+import 'package:library_app/features/search/ui/search_screen.dart';
 
 // import 'package:maktaba/ui/orders_screen.dart';
 // import 'package:maktaba/ui/account_screen.dart';
@@ -39,7 +40,7 @@ class _MainLayoutState extends State<MainLayout> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true, // لجعل خلفية الشريط العائم شفافة فوق المحتوى
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       body: IndexedStack(
         index: _currentNavIndex,
         children: [
@@ -57,7 +58,7 @@ class _MainLayoutState extends State<MainLayout> {
               child: Text(
                 'واجهة حسابي ستُربط هنا',
                 style: TextStyle(
-                  color: Color(0xFF563054),
+                  color: AppColors.dark,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),

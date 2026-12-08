@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/ui/checkout_screen.dart';
-import 'package:library_app/core/widget/premium_card.dart';
-import 'package:library_app/core/widget/premium_button.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/basket/ui/return_date_sheet.dart';
+import 'package:library_app/features/checkout/ui/checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -19,7 +21,7 @@ class _CartScreenState extends State<CartScreen> {
       'price': 2500,
       'returnDate': 'Dec 20',
       'qty': 1,
-      'color': const Color(0xFF7D4A78),
+      'color': AppColors.primary,
     },
     {
       'title': 'Men in the Sun',
@@ -27,7 +29,7 @@ class _CartScreenState extends State<CartScreen> {
       'price': 2000,
       'returnDate': 'Dec 27',
       'qty': 1,
-      'color': const Color(0xFF563054),
+      'color': AppColors.dark,
     },
     {
       'title': 'Muqaddimah',
@@ -35,7 +37,7 @@ class _CartScreenState extends State<CartScreen> {
       'price': 3000,
       'returnDate': 'Dec 20',
       'qty': 1,
-      'color': const Color(0xFFA56B9F),
+      'color': AppColors.mid,
     },
   ];
 
@@ -55,7 +57,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -63,7 +65,7 @@ class _CartScreenState extends State<CartScreen> {
         title: const Text(
           'Borrow Cart',
           style: TextStyle(
-            color: Color(0xFF2E1A2E),
+            color: AppColors.darkest,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -81,7 +83,7 @@ class _CartScreenState extends State<CartScreen> {
               child: Text(
                 '$_totalBooksCount books',
                 style: const TextStyle(
-                  color: Color(0xFF7D4A78),
+                  color: AppColors.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -95,7 +97,7 @@ class _CartScreenState extends State<CartScreen> {
               child: Text(
                 'Your borrow cart is empty',
                 style: TextStyle(
-                  color: Color(0xFF563054),
+                  color: AppColors.dark,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -128,8 +130,7 @@ class _CartScreenState extends State<CartScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2E1A2E)
-                              .withValues(alpha: 0.05),
+                          color: AppColors.darkest.withValues(alpha: 0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -149,7 +150,7 @@ class _CartScreenState extends State<CartScreen> {
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Divider(
-                            color: Color(0xFFF2E4F3),
+                            color: AppColors.lightest,
                             thickness: 1.5,
                           ),
                         ),
@@ -161,7 +162,7 @@ class _CartScreenState extends State<CartScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2E1A2E),
+                                color: AppColors.darkest,
                               ),
                             ),
                             Text(
@@ -169,7 +170,7 @@ class _CartScreenState extends State<CartScreen> {
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF563054),
+                                color: AppColors.dark,
                               ),
                             ),
                           ],
@@ -234,7 +235,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E1A2E),
+                    color: AppColors.darkest,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -264,7 +265,7 @@ class _CartScreenState extends State<CartScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF2E4F3),
+                      color: AppColors.lightest,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -273,7 +274,7 @@ class _CartScreenState extends State<CartScreen> {
                         const Icon(
                           Icons.calendar_today_rounded,
                           size: 12,
-                          color: Color(0xFF7D4A78),
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -281,14 +282,14 @@ class _CartScreenState extends State<CartScreen> {
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF7D4A78),
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 4),
                         const Icon(
                           Icons.edit_rounded,
                           size: 11,
-                          color: Color(0xFF7D4A78),
+                          color: AppColors.primary,
                         ),
                       ],
                     ),
@@ -302,7 +303,7 @@ class _CartScreenState extends State<CartScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2E4F3).withValues(alpha: 0.6),
+              color: AppColors.lightest.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -327,7 +328,7 @@ class _CartScreenState extends State<CartScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                     ),
                   ),
                 ),
@@ -360,7 +361,7 @@ class _CartScreenState extends State<CartScreen> {
           color: Colors.white,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 15, color: const Color(0xFF563054)),
+        child: Icon(icon, size: 15, color: AppColors.dark),
       ),
     );
   }
@@ -382,286 +383,10 @@ class _CartScreenState extends State<CartScreen> {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF2E1A2E),
+            color: AppColors.darkest,
           ),
         ),
       ],
-    );
-  }
-}
-
-// دالة استدعاء النافذة المنبثقة (الواجهة 09) فوق الشريط السفلي
-Future<String?> showReturnDatePickerSheet(
-  BuildContext context, {
-  required String bookTitle,
-}) {
-  return showModalBottomSheet<String>(
-    context: context,
-    useRootNavigator: true, // ضروري جداً ليغطي الشريط السفلي العائم
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (context) => _ReturnDateBottomSheet(bookTitle: bookTitle),
-  );
-}
-
-class _ReturnDateBottomSheet extends StatefulWidget {
-  final String bookTitle;
-  const _ReturnDateBottomSheet({required this.bookTitle});
-
-  @override
-  State<_ReturnDateBottomSheet> createState() => _ReturnDateBottomSheetState();
-}
-
-class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
-  final List<String> _durations = ['1 Week', '2 Weeks', '3 Weeks', '1 Month'];
-  int _selectedDurationIndex = 1; // "أسبوعان" محدد افتراضياً كما في التصميم
-
-  // أيام شهر كانون الأول 2026 (يبدأ الثلاثاء 1 كانون الأول)
-  final DateTime _baseDate = DateTime(2026, 12, 6); // اليوم الحالي الافتراضي 6
-  int _selectedDay = 20; // اليوم المحدد افتراضياً (أسبوعان من 6 -> 20)
-
-  final List<String> _weekDays = [
-    'Sun',
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-  ];
-  final List<String> _monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  // تحديث اليوم المختار عند الضغط على إحدى الكبسولات السريعة
-  void _selectDuration(int index) {
-    setState(() {
-      _selectedDurationIndex = index;
-      final daysToAdd = (index + 1) * 7; // 7، 14، 21، 28 يوماً
-      final targetDate = _baseDate.add(Duration(days: daysToAdd));
-      _selectedDay = targetDate.day <= 31 ? targetDate.day : 31;
-    });
-  }
-
-  String get _formattedSelectedDate {
-    return '${_monthNames[11]} $_selectedDay';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // 1. مقبض السحب العلوي
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD2A7C8),
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 2. العنوان مع اسم الكتاب
-          Text(
-            'Return Date for "${widget.bookTitle}"',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2E1A2E),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 3. كبسولات المدة السريعة (أسبوع، أسبوعان، 3 أسابيع، شهر)
-          SizedBox(
-            height: 38,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              shrinkWrap: true,
-              itemCount: _durations.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final isSelected = _selectedDurationIndex == index;
-                return GestureDetector(
-                  onTap: () => _selectDuration(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: isSelected
-                          ? const LinearGradient(
-                              colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                              begin: Alignment.centerRight,
-                              end: Alignment.centerLeft,
-                            )
-                          : null,
-                      color: isSelected ? null : const Color(0xFFF2E4F3),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      _durations[index],
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF563054),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // 4. شريط الشهر والأسهم
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                  color: Color(0xFF563054),
-                ),
-              ),
-              const Text(
-                'December 2026',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E1A2E),
-                ),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFF563054),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          // 5. أسماء أيام الأسبوع
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: _weekDays
-                .map(
-                  (day) => SizedBox(
-                    width: 36,
-                    child: Text(
-                      day,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black45,
-                      ),
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 8),
-
-          // 6. شبكة أيام الشهر (1 إلى 31)
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              childAspectRatio: 1.1,
-            ),
-            // إزاحة يومين لأن 1 كانون الأول 2026 يوافق يوم الثلاثاء
-            itemCount: 31 + 2,
-            itemBuilder: (context, index) {
-              if (index < 2) return const SizedBox.shrink();
-              final day = index - 1;
-              final isPast = day < _baseDate.day;
-              final isToday = day == _baseDate.day;
-              final isSelected = day == _selectedDay;
-
-              return GestureDetector(
-                onTap: isPast
-                    ? null
-                    : () {
-                        setState(() {
-                          _selectedDay = day;
-                        });
-                      },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF7D4A78)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: isToday && !isSelected
-                        ? Border.all(color: const Color(0xFF7D4A78), width: 1.5)
-                        : null,
-                  ),
-                  child: Text(
-                    '$day',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: isSelected || isToday
-                          ? FontWeight.bold
-                          : FontWeight.w500,
-                      color: isPast
-                          ? Colors.black26
-                          : isSelected
-                          ? Colors.white
-                          : const Color(0xFF2E1A2E),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // 7. ملاحظة الحد الأقصى للاستعارة
-          const Text(
-            'You can select a return date up to Jan 5 (30 days)',
-            style: TextStyle(fontSize: 11, color: Colors.black54),
-          ),
-          const SizedBox(height: 16),
-
-          // 8. زر تأكيد الموعد
-          PremiumButton(
-            text: 'Confirm Date: $_formattedSelectedDate',
-            // إرجاع التاريخ المختار إلى شاشة السلة وتحديث البطاقة
-            onTap: () => Navigator.pop(context, _formattedSelectedDate),
-          ),
-        ],
-      ),
     );
   }
 }

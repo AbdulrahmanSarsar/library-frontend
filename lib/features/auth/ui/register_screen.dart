@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/ui/log_in.dart';
-import 'package:library_app/ui/main_layout.dart';
-import 'package:library_app/core/widget/premium_button.dart';
+import 'package:library_app/core/router/main_layout.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/features/auth/ui/login_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -32,7 +33,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -58,7 +59,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                 ),
               ),
               const SizedBox(height: 20),
@@ -72,7 +73,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       "Full Name",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -84,7 +85,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         hint: "Sara Al-Ahmad",
                         suffixIcon: const Icon(
                           Icons.person_outline,
-                          color: Color(0xFF7D4A78),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -95,7 +96,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       "Mobile Number",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -108,7 +109,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         hint: "0944 127 788",
                         suffixIcon: const Icon(
                           Icons.phone,
-                          color: Color(0xFF7D4A78),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -119,7 +120,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       "Password",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -138,7 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             obscurePassword
                                 ? Icons.visibility_off
                                 : Icons.visibility,
-                            color: const Color(0xFF7D4A78),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -150,7 +151,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       "Confirm Password",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -177,7 +178,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             obscureConfirmPassword
                                 ? Icons.visibility_off
                                 : Icons.visibility,
-                            color: const Color(0xFF7D4A78),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -206,10 +207,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       children: [
                         const Text(
                           "Already have an account?",
-                          style: TextStyle(
-                            color: Color(0xFF563054),
-                            fontSize: 14,
-                          ),
+                          style: TextStyle(color: AppColors.dark, fontSize: 14),
                         ),
                         TextButton(
                           onPressed: () {
@@ -225,7 +223,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF7D4A78),
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -247,7 +245,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0x80563054)),
+      hintStyle: const TextStyle(color: AppColors.hint),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
@@ -258,7 +256,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF7D4A78), width: 1.5),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }

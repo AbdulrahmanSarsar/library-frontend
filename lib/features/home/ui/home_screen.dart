@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/core/theme/app_colors.dart';
-import 'package:library_app/ui/book_details.dart';
-import 'package:library_app/ui/classification_books.dart';
-import 'package:library_app/core/widget/book_card.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/catalog/ui/book_details_screen.dart';
+import 'package:library_app/features/catalog/ui/category_books_screen.dart';
+import 'package:library_app/features/catalog/ui/widgets/book_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -71,11 +71,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: Color(0xFFD2A7C8),
+                        backgroundColor: AppColors.light,
                         child: Text(
                           'S',
                           style: TextStyle(
-                            color: Color(0xFF2E1A2E),
+                            color: AppColors.darkest,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                           ),
@@ -97,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF2E1A2E),
+                              color: AppColors.darkest,
                             ),
                           ),
                         ],
@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 46,
                         child: Icon(
                           Icons.notifications_outlined,
-                          color: Color(0xFF2E1A2E),
+                          color: AppColors.darkest,
                         ),
                       ),
                     ),
@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   hintText: 'Search for a book, author, or category',
                   prefixIcon: const Icon(
                     Icons.search,
-                    color: Color(0xFF7D4A78),
+                    color: AppColors.primary,
                   ),
                   filled: true,
                   fillColor: Colors.white,
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2E1A2E),
+                            color: AppColors.darkest,
                           ),
                         ),
                         SizedBox(height: 4),
@@ -182,10 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFF7D4A78),
-                          width: 3,
-                        ),
+                        border: Border.all(color: AppColors.primary, width: 3),
                       ),
                       child: const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -218,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                 ),
               ),
               const SizedBox(height: 10),
@@ -233,12 +230,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     return ChoiceChip(
                       label: Text(categories[index]),
                       selected: isSelected,
-                      selectedColor: const Color(0xFF563054),
+                      selectedColor: AppColors.dark,
                       backgroundColor: Colors.white,
                       labelStyle: TextStyle(
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF2E1A2E),
+                        color: isSelected ? Colors.white : AppColors.darkest,
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
@@ -273,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                     ),
                   ),
                   GestureDetector(
@@ -289,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'See all',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF7D4A78),
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

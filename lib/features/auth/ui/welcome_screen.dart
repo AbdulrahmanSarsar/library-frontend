@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:library_app/core/widget/premium_button.dart';
-import 'package:library_app/cubit/locale_cubit.dart';
-import 'package:library_app/l10n/app_localizations.dart';
-import 'package:library_app/ui/log_in.dart';
-import 'package:library_app/ui/sign_up.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/features/auth/ui/login_screen.dart';
+import 'package:library_app/features/auth/ui/register_screen.dart';
+import 'package:library_app/features/profile/logic/locale_cubit.dart';
 
 class WelcomePageScreen extends StatelessWidget {
   const WelcomePageScreen({super.key});
@@ -31,10 +32,10 @@ class WelcomePageScreen extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0x332E1A2E),
-                  Color(0x002E1A2E),
-                  Color(0xE62E1A2E),
-                  Color(0xFF2E1A2E),
+                  AppColors.scrimTop,
+                  AppColors.scrimClear,
+                  AppColors.scrimBottom,
+                  AppColors.darkest,
                 ],
                 stops: [0, 0.35, 0.68, 1],
               ),
@@ -59,8 +60,8 @@ class WelcomePageScreen extends StatelessWidget {
                             onPressed: () =>
                                 context.read<LocaleCubit>().toggleLanguage(),
                             style: TextButton.styleFrom(
-                              backgroundColor: const Color(0x99F2E4F3),
-                              foregroundColor: const Color(0xFF2E1A2E),
+                              backgroundColor: AppColors.lightestMuted,
+                              foregroundColor: AppColors.darkest,
                             ),
                             child: const Text('تغيير اللغة / Switch Language'),
                           ),
@@ -80,7 +81,7 @@ class WelcomePageScreen extends StatelessWidget {
                           t.welcomeSubtitle,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFFF2E4F3),
+                            color: AppColors.lightest,
                             fontSize: 15,
                             height: 1.6,
                           ),
@@ -101,7 +102,7 @@ class WelcomePageScreen extends StatelessWidget {
                           t.termsAgreement,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0x99F2E4F3),
+                            color: AppColors.lightestMuted,
                             fontSize: 11,
                           ),
                         ),

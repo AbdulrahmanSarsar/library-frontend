@@ -35,7 +35,7 @@ class AppleTabBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(34),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x2E2E1A2E),
+                color: AppColors.tabBarShadow,
                 blurRadius: 30,
                 offset: Offset(0, 10),
               ),
@@ -47,10 +47,10 @@ class AppleTabBar extends StatelessWidget {
               // هاد اللي بيعمل الزجاج: بيغبّش المحتوى اللي ورا الشريط
               filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: Container(
-                height: 66,
+                height: 60,
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  color: const Color(0xBFFFFFFF), // أبيض شفاف
+                  color: AppColors.glass, // أبيض شفاف
                   borderRadius: BorderRadius.circular(34),
                   border: Border.all(color: Colors.white),
                 ),
@@ -75,37 +75,32 @@ class AppleTabBar extends StatelessWidget {
 
     Widget iconWidget = Icon(
       selected ? activeIcon : icon,
-      size: 23,
+      size: 26,
       color: color,
     );
     if (index == 2 && cartCount > 0) {
       iconWidget = Badge(label: Text('$cartCount'), child: iconWidget);
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: selected ? const Color(0x59D2A7C8) : const Color(0x00D2A7C8),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            iconWidget,
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                color: color,
-              ),
-            ),
-          ],
+    // بدون كلام تحت الأيقونة، بس الاسم بيضل لقارئ الشاشة
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onTap(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.tabHighlight
+                : AppColors.tabHighlightOff,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: iconWidget,
         ),
       ),
     );

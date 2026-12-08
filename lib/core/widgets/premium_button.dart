@@ -45,7 +45,7 @@ class _PremiumButtonState extends State<PremiumButton> {
             width: double.infinity,
             alignment: Alignment.center,
             decoration: ShapeDecoration(
-              color: widget.outlined ? const Color(0x1FFFFFFF) : null,
+              color: widget.outlined ? AppColors.glassFaint : null,
               gradient: widget.outlined
                   ? null
                   : const LinearGradient(
@@ -56,14 +56,14 @@ class _PremiumButtonState extends State<PremiumButton> {
               shape: RoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(20),
                 side: widget.outlined
-                    ? const BorderSide(color: Color(0x80FFFFFF), width: 1.5)
+                    ? const BorderSide(color: AppColors.glassBorder, width: 1.5)
                     : BorderSide.none,
               ),
               shadows: widget.outlined
                   ? null
                   : const [
                       BoxShadow(
-                        color: Color(0x59563054),
+                        color: AppColors.buttonShadow,
                         blurRadius: 18,
                         offset: Offset(0, 8),
                       ),

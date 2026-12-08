@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/ui/book_details.dart';
-import 'package:library_app/ui/classification_books.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/catalog/ui/book_details_screen.dart';
+import 'package:library_app/features/catalog/ui/category_books_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -43,7 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -54,7 +55,7 @@ class _SearchScreenState extends State<SearchScreen> {
               const Text(
                 "Search",
                 style: TextStyle(
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -75,7 +76,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   prefixIcon: const Icon(
                     Icons.search,
-                    color: Color(0xFF7D4A78),
+                    color: AppColors.primary,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
@@ -89,7 +90,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                 ),
               ),
               const SizedBox(height: 8),
@@ -117,10 +118,10 @@ class _SearchScreenState extends State<SearchScreen> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2E4F3),
+                        color: AppColors.lightest,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.book, color: Color(0xFF7D4A78)),
+                      child: const Icon(Icons.book, color: AppColors.primary),
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   ),
@@ -134,14 +135,14 @@ class _SearchScreenState extends State<SearchScreen> {
                     "Books",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                       fontSize: 18,
                     ),
                   ),
                   Text(
                     "3 results",
                     style: TextStyle(
-                      color: Color(0xFF7D4A78),
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -171,7 +172,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           },
                           leading: const Icon(
                             Icons.menu_book,
-                            color: Color(0xFF563054),
+                            color: AppColors.dark,
                           ),
                           title: Text(
                             books[i]['title'] ?? '',
@@ -181,7 +182,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           trailing: Text(
                             books[i]['price'] ?? '',
                             style: const TextStyle(
-                              color: Color(0xFF7D4A78),
+                              color: AppColors.primary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -195,7 +196,7 @@ class _SearchScreenState extends State<SearchScreen> {
               const Text(
                 "Recent searches",
                 style: TextStyle(
-                  color: Color(0xFF563054),
+                  color: AppColors.dark,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),

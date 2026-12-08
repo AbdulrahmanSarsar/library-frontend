@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -19,35 +20,31 @@ class _OrdersScreenState extends State<OrdersScreen> {
       'id': 'ORD-2026-0142',
       'dateAndCount': 'Today 10:02 • 3 books',
       'status': 'Preparing',
-      'statusColor': const Color(0xFFEF6C00),
-      'statusBg': const Color(0xFFFFF3E0),
+      'statusColor': AppColors.preparing,
+      'statusBg': AppColors.preparingBg,
       'statusIcon': Icons.circle,
       'price': '7,500 SYP',
-      'bookColors': [
-        const Color(0xFF7D4A78),
-        const Color(0xFF563054),
-        const Color(0xFFA56B9F),
-      ],
+      'bookColors': [AppColors.primary, AppColors.dark, AppColors.mid],
     },
     {
       'id': 'ORD-2026-0131',
       'dateAndCount': 'Dec 3 • 2 books',
       'status': 'Sent',
-      'statusColor': const Color(0xFF1976D2),
-      'statusBg': const Color(0xFFE3F2FD),
+      'statusColor': AppColors.sent,
+      'statusBg': AppColors.sentBg,
       'statusIcon': Icons.send_rounded,
       'price': '4,500 SYP',
-      'bookColors': [const Color(0xFF563054), const Color(0xFFA56B9F)],
+      'bookColors': [AppColors.dark, AppColors.mid],
     },
     {
       'id': 'ORD-2026-0117',
       'dateAndCount': 'Nov 20 • 2 books',
       'status': 'Delivered',
-      'statusColor': const Color(0xFF2E7D32),
-      'statusBg': const Color(0xFFE8F5E9),
+      'statusColor': AppColors.delivered,
+      'statusBg': AppColors.deliveredBg,
       'statusIcon': Icons.check_rounded,
       'price': '5,000 SYP',
-      'bookColors': [const Color(0xFF3E6B6B), const Color(0xFF7D4A78)],
+      'bookColors': [AppColors.coverTeal, AppColors.primary],
     },
   ];
 
@@ -63,7 +60,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final visibleOrders = _filteredOrders;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -71,7 +68,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         title: const Text(
           'My Orders',
           style: TextStyle(
-            color: Color(0xFF2E1A2E),
+            color: AppColors.darkest,
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -98,7 +95,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     decoration: BoxDecoration(
                       gradient: isSelected
                           ? const LinearGradient(
-                              colors: [Color(0xFFA56B9F), Color(0xFF563054)],
+                              colors: [AppColors.mid, AppColors.dark],
                               begin: Alignment.centerRight,
                               end: Alignment.centerLeft,
                             )
@@ -107,8 +104,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2E1A2E)
-                              .withValues(alpha: 0.05),
+                          color: AppColors.darkest.withValues(alpha: 0.05),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -119,9 +115,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF563054),
+                        color: isSelected ? Colors.white : AppColors.dark,
                       ),
                     ),
                   ),
@@ -138,7 +132,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     child: Text(
                       'No orders in this category',
                       style: TextStyle(
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -181,7 +175,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -225,7 +219,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(color: Color(0xFFF2E4F3), thickness: 1.5),
+            child: Divider(color: AppColors.lightest, thickness: 1.5),
           ),
 
           // الصف السفلي: مصغّرات أغلفة الكتب + السعر وسهم التفاصيل
@@ -254,7 +248,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                     ),
                   ),
                   const SizedBox(width: 6),

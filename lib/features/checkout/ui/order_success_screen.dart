@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/ui/main_layout.dart';
-import 'package:library_app/core/widget/premium_button.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/router/main_layout.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
   final String orderId;
@@ -16,7 +17,7 @@ class OrderSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -32,13 +33,13 @@ class OrderSuccessScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFA56B9F).withValues(alpha: 0.18),
+                  color: AppColors.mid.withValues(alpha: 0.18),
                 ),
                 child: Container(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [Color(0xFFA56B9F), Color(0xFF563054)],
+                      colors: [AppColors.mid, AppColors.dark],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),
@@ -59,7 +60,7 @@ class OrderSuccessScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                 ),
               ),
               const SizedBox(height: 10),
@@ -87,7 +88,7 @@ class OrderSuccessScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2E1A2E),
+                            color: AppColors.darkest,
                           ),
                         ),
                         Container(
@@ -96,7 +97,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF3E0),
+                            color: AppColors.preparingBg,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Row(
@@ -105,7 +106,7 @@ class OrderSuccessScreen extends StatelessWidget {
                               Icon(
                                 Icons.circle,
                                 size: 8,
-                                color: Color(0xFFEF6C00),
+                                color: AppColors.preparing,
                               ),
                               SizedBox(width: 6),
                               Text(
@@ -113,7 +114,7 @@ class OrderSuccessScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFFEF6C00),
+                                  color: AppColors.preparing,
                                 ),
                               ),
                             ],
@@ -123,7 +124,7 @@ class OrderSuccessScreen extends StatelessWidget {
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(color: Color(0xFFF2E4F3), thickness: 1.5),
+                      child: Divider(color: AppColors.lightest, thickness: 1.5),
                     ),
                     // الصف السفلي: مصغّرات الكتب + أول موعد إرجاع
                     Row(
@@ -132,11 +133,11 @@ class OrderSuccessScreen extends StatelessWidget {
                         // مصغّرات أغلفة الكتب الثلاثة المتلاصقة
                         Row(
                           children: [
-                            _buildMiniBookSpine(const Color(0xFF7D4A78)),
+                            _buildMiniBookSpine(AppColors.primary),
                             const SizedBox(width: 4),
-                            _buildMiniBookSpine(const Color(0xFF563054)),
+                            _buildMiniBookSpine(AppColors.dark),
                             const SizedBox(width: 4),
-                            _buildMiniBookSpine(const Color(0xFFA56B9F)),
+                            _buildMiniBookSpine(AppColors.mid),
                           ],
                         ),
                         Column(
@@ -155,7 +156,7 @@ class OrderSuccessScreen extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2E1A2E),
+                                color: AppColors.darkest,
                               ),
                             ),
                           ],
@@ -198,7 +199,7 @@ class OrderSuccessScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF7D4A78),
+                    color: AppColors.primary,
                   ),
                 ),
               ),

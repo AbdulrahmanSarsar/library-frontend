@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/core/widget/premium_button.dart';
-import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
 
 class BookDetails extends StatefulWidget {
   const BookDetails({super.key});
@@ -14,7 +15,7 @@ class _BookDetailsState extends State<BookDetails> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -26,7 +27,7 @@ class _BookDetailsState extends State<BookDetails> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E1A2E).withValues(alpha: 0.08),
+                  color: AppColors.darkest.withValues(alpha: 0.08),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -37,7 +38,7 @@ class _BookDetailsState extends State<BookDetails> {
               icon: const Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 18,
-                color: Color(0xFF2E1A2E),
+                color: AppColors.darkest,
               ),
               onPressed: () => Navigator.pop(context),
             ),
@@ -57,7 +58,7 @@ class _BookDetailsState extends State<BookDetails> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF2E1A2E).withValues(alpha: 0.08),
+                    color: AppColors.darkest.withValues(alpha: 0.08),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -69,9 +70,7 @@ class _BookDetailsState extends State<BookDetails> {
                   _isFavorite
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
-                  color: _isFavorite
-                      ? const Color(0xFFA56B9F)
-                      : const Color(0xFF2E1A2E),
+                  color: _isFavorite ? AppColors.mid : AppColors.darkest,
                   size: 22,
                 ),
                 onPressed: () {
@@ -109,7 +108,7 @@ class _BookDetailsState extends State<BookDetails> {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E1A2E),
+                      color: AppColors.darkest,
                     ),
                   ),
                   SizedBox(height: 6),
@@ -119,7 +118,7 @@ class _BookDetailsState extends State<BookDetails> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF7D4A78),
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -134,11 +133,11 @@ class _BookDetailsState extends State<BookDetails> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                    color: const Color(0xFFD2A7C8).withValues(alpha: 0.5),
+                    color: AppColors.light.withValues(alpha: 0.5),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
+                      color: AppColors.darkest.withValues(alpha: 0.05),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -147,7 +146,7 @@ class _BookDetailsState extends State<BookDetails> {
                 child: const Text(
                   'Novels',
                   style: TextStyle(
-                    color: Color(0xFF7D4A78),
+                    color: AppColors.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -189,7 +188,7 @@ class _BookDetailsState extends State<BookDetails> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E1A2E),
+                        color: AppColors.darkest,
                       ),
                     ),
                     SizedBox(height: 6),
@@ -198,7 +197,7 @@ class _BookDetailsState extends State<BookDetails> {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
-                        color: Color(0xFF563054),
+                        color: AppColors.dark,
                       ),
                     ),
                   ],
@@ -212,7 +211,7 @@ class _BookDetailsState extends State<BookDetails> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Added to Borrow Cart'),
-                      backgroundColor: Color(0xFF563054),
+                      backgroundColor: AppColors.dark,
                     ),
                   );
                 },
@@ -235,7 +234,7 @@ class _BookDetailsState extends State<BookDetails> {
           Text(
             title,
             style: const TextStyle(
-              color: Color(0xFF7D4A78),
+              color: AppColors.primary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -247,7 +246,7 @@ class _BookDetailsState extends State<BookDetails> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF2E1A2E),
+              color: AppColors.darkest,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),

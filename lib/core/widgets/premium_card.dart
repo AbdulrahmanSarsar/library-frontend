@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/theme/app_colors.dart';
 
 class PremiumCard extends StatefulWidget {
   const PremiumCard({
@@ -53,12 +54,12 @@ class _PremiumCardState extends State<PremiumCard> {
             ),
             shadows: const [
               BoxShadow(
-                color: Color(0x1A2E1A2E),
+                color: AppColors.shadow,
                 blurRadius: 20,
                 offset: Offset(0, 8),
               ),
               BoxShadow(
-                color: Color(0x0D2E1A2E),
+                color: AppColors.shadowSoft,
                 blurRadius: 3,
                 offset: Offset(0, 1),
               ),
