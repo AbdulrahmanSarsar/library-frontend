@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/widget/premium_button.dart';
 
 class ReturnDateBottomSheet extends StatefulWidget {
   final String bookTitle;
@@ -327,44 +328,9 @@ class _ReturnDateBottomSheetState extends State<ReturnDateBottomSheet> {
               const SizedBox(height: 14),
 
               // 8. Confirm button
-              Container(
-                width: double.infinity,
-                height: 52,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF563054).withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context, _selectedDate);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: Text(
-                    'Confirm Date: ${_formatEnglishDate(_selectedDate)}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+              PremiumButton(
+                text: 'Confirm Date: ${_formatEnglishDate(_selectedDate)}',
+                onTap: () => Navigator.pop(context, _selectedDate),
               ),
             ],
           ),

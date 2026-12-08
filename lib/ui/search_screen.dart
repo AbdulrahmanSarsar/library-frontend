@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/book_details.dart';
 import 'package:library_app/ui/classification_books.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -92,36 +93,37 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Card(
-                color: Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: ListTile(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ClassificationBooks(),
-                      ),
-                    );
-                  },
-                  title: const Text(
-                    "History",
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text("14 books"),
-                  leading: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF2E4F3),
-                      borderRadius: BorderRadius.circular(12),
+              PremiumCard(
+                padding: EdgeInsets.zero,
+                radius: 22,
+                // Material شفاف مشان تبين موجة الضغط تبع ListTile
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ClassificationBooks(),
+                        ),
+                      );
+                    },
+                    title: const Text(
+                      "History",
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    child: const Icon(Icons.book, color: Color(0xFF7D4A78)),
+                    subtitle: const Text("14 books"),
+                    leading: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF2E4F3),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.book, color: Color(0xFF7D4A78)),
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 ),
               ),
               const SizedBox(height: 16),
@@ -151,35 +153,38 @@ class _SearchScreenState extends State<SearchScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: books.length,
                 itemBuilder: (context, i) {
-                  return Card(
-                    color: Colors.white,
-                    elevation: 2,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: ListTile(
-                      onTap: () {
-                        Navigator.of(context, rootNavigator: true).push(
-                          MaterialPageRoute(
-                            builder: (_) => const BookDetails(),
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: PremiumCard(
+                      padding: EdgeInsets.zero,
+                      radius: 22,
+                      // Material شفاف مشان تبين موجة الضغط تبع ListTile
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => const BookDetails(),
+                              ),
+                            );
+                          },
+                          leading: const Icon(
+                            Icons.menu_book,
+                            color: Color(0xFF563054),
                           ),
-                        );
-                      },
-                      leading: const Icon(
-                        Icons.menu_book,
-                        color: Color(0xFF563054),
-                      ),
-                      title: Text(
-                        books[i]['title'] ?? '',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(books[i]['author'] ?? ''),
-                      trailing: Text(
-                        books[i]['price'] ?? '',
-                        style: const TextStyle(
-                          color: Color(0xFF7D4A78),
-                          fontWeight: FontWeight.bold,
+                          title: Text(
+                            books[i]['title'] ?? '',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(books[i]['author'] ?? ''),
+                          trailing: Text(
+                            books[i]['price'] ?? '',
+                            style: const TextStyle(
+                              color: Color(0xFF7D4A78),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ),

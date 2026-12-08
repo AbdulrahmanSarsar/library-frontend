@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/checkout_screen.dart';
+import 'package:library_app/core/widget/premium_card.dart';
+import 'package:library_app/core/widget/premium_button.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -179,52 +181,18 @@ class _CartScreenState extends State<CartScreen> {
                   const SizedBox(height: 18),
 
                   // 3. زر متابعة لإتمام الطلب
-                  Container(
-                    width: double.infinity,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                        begin: Alignment.centerRight,
-                        end: Alignment.centerLeft,
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF563054)
-                              .withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context, rootNavigator: true).push(
-                          MaterialPageRoute(
-                            builder: (_) => CheckoutScreen(
-                              totalBooks: _totalBooksCount,
-                              totalPrice: _totalPrice,
-                            ),
+                  PremiumButton(
+                    text: 'Proceed to Checkout',
+                    onTap: () {
+                      Navigator.of(context, rootNavigator: true).push(
+                        MaterialPageRoute(
+                          builder: (_) => CheckoutScreen(
+                            totalBooks: _totalBooksCount,
+                            totalPrice: _totalPrice,
                           ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
                         ),
-                      ),
-                      child: const Text(
-                        'Proceed to Checkout',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -234,19 +202,8 @@ class _CartScreenState extends State<CartScreen> {
 
   // بطاقة الكتاب الواحد داخل السلة
   Widget _buildCartItemCard(Map<String, dynamic> item, int index) {
-    return Container(
+    return PremiumCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Row(
         children: [
           // غلاف الكتاب المصغّر
@@ -698,45 +655,10 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
           const SizedBox(height: 16),
 
           // 8. زر تأكيد الموعد
-          Container(
-            width: double.infinity,
-            height: 52,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF563054).withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                // إرجاع التاريخ المختار إلى شاشة السلة وتحديث البطاقة
-                Navigator.pop(context, _formattedSelectedDate);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                'Confirm Date: $_formattedSelectedDate',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+          PremiumButton(
+            text: 'Confirm Date: $_formattedSelectedDate',
+            // إرجاع التاريخ المختار إلى شاشة السلة وتحديث البطاقة
+            onTap: () => Navigator.pop(context, _formattedSelectedDate),
           ),
         ],
       ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/main_layout.dart';
+import 'package:library_app/core/widget/premium_button.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
   final String orderId;
@@ -73,19 +75,7 @@ class OrderSuccessScreen extends StatelessWidget {
               const SizedBox(height: 28),
 
               // 3. بطاقة تفاصيل الطلب
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+              PremiumCard(
                 child: Column(
                   children: [
                     // الصف العلوي: رقم الطلب + كبسولة الحالة
@@ -179,53 +169,17 @@ class OrderSuccessScreen extends StatelessWidget {
               const Spacer(flex: 3),
 
               // 4. زر متابعة الطلب
-              Container(
-                width: double.infinity,
-                height: 54,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF563054).withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
+              PremiumButton(
+                text: 'Track Order',
+                onTap: () {
+                  // الانتقال إلى MainLayout مع فتح تبويب "طلباتي" (index: 3)
+                  Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (_) => const MainLayout(initialIndex: 3),
                     ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    // الانتقال إلى MainLayout مع فتح تبويب "طلباتي" (index: 3)
-                    Navigator.of(
-                      context,
-                      rootNavigator: true,
-                    ).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (_) => const MainLayout(initialIndex: 3),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: const Text(
-                    'Track Order',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                    (route) => false,
+                  );
+                },
               ),
               const SizedBox(height: 10),
 

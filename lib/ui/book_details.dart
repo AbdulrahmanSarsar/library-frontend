@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/widget/premium_button.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class BookDetails extends StatefulWidget {
   const BookDetails({super.key});
@@ -203,60 +205,17 @@ class _BookDetailsState extends State<BookDetails> {
                 ),
               ),
               const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                height: 54,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF563054).withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
+              PremiumButton(
+                text: 'Add to Borrow Cart',
+                icon: Icons.shopping_bag_rounded,
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Added to Borrow Cart'),
+                      backgroundColor: Color(0xFF563054),
                     ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Added to Borrow Cart'),
-                        backgroundColor: Color(0xFF563054),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.shopping_bag_rounded,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                      SizedBox(width: 10),
-                      Text(
-                        'Add to Borrow Cart',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
             ],
@@ -267,22 +226,9 @@ class _BookDetailsState extends State<BookDetails> {
   }
 
   Widget _buildInfoCard({required String title, required String value}) {
-    return Container(
+    return PremiumCard(
+      radius: 22,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFD2A7C8).withValues(alpha: 0.4),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/l10n/app_localizations.dart';
+import 'package:library_app/core/widget/premium_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -235,44 +236,11 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 30),
 
               // 7. Gradient login button
-              Container(
-                width: double.infinity,
-                height: 56,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF563054).withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Login logic here
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.loginBtn,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+              PremiumButton(
+                text: AppLocalizations.of(context)!.loginBtn,
+                onTap: () {
+                  // Login logic here
+                },
               ),
             ],
           ),

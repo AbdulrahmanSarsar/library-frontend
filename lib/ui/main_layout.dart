@@ -3,6 +3,7 @@ import 'package:library_app/ui/home_screen.dart';
 import 'package:library_app/ui/search_screen.dart';
 import 'package:library_app/ui/cart_screen.dart';
 import 'package:library_app/ui/orders_screen.dart';
+import 'package:library_app/core/widget/apple_tab_bar.dart';
 
 // import 'package:maktaba/ui/orders_screen.dart';
 // import 'package:maktaba/ui/account_screen.dart';
@@ -65,120 +66,26 @@ class _MainLayoutState extends State<MainLayout> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(40),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2E1A2E).withValues(alpha: 0.08),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(index: 0, icon: Icons.home_rounded, label: 'Home'),
-              _buildNavItem(
-                index: 1,
-                icon: Icons.search_rounded,
-                label: 'Search',
-              ),
-              _buildNavItem(
-                index: 2,
-                icon: Icons.shopping_bag_rounded,
-                label: 'Cart',
-                badgeCount: _cartCount,
-              ),
-              _buildNavItem(
-                index: 3,
-                icon: Icons.description_rounded,
-                label: 'Orders',
-              ),
-              _buildNavItem(
-                index: 4,
-                icon: Icons.person_rounded,
-                label: 'Account',
-              ),
-            ],
-          ),
-        ),
+      bottomNavigationBar: AppleTabBar(
+        currentIndex: _currentNavIndex,
+        cartCount: _cartCount,
+        onTap: _onTabTap,
       ),
     );
+  }
+
+  void _onTabTap(int index) {
+    if (_currentNavIndex == index) {
+      _navKeys[index].currentState?.popUntil((route) => route.isFirst);
+    } else {
+      setState(() => _currentNavIndex = index);
+    }
   }
 
   Widget _buildTabNavigator(int index, Widget screen) {
     return Navigator(
       key: _navKeys[index],
       onGenerateRoute: (settings) => MaterialPageRoute(builder: (_) => screen),
-    );
-  }
-
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required String label,
-    int badgeCount = 0,
-  }) {
-    final bool isSelected = _currentNavIndex == index;
-
-    Widget iconWidget = Icon(
-      icon,
-      size: 24,
-      color: isSelected ? const Color(0xFF7D4A78) : const Color(0xFF2E1A2E),
-    );
-
-    if (badgeCount > 0) {
-      iconWidget = Badge(
-        label: Text(
-          '$badgeCount',
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: const Color(0xFFD32F2F),
-        child: iconWidget,
-      );
-    }
-
-    return GestureDetector(
-      onTap: () {
-        if (_currentNavIndex == index) {
-          _navKeys[index].currentState?.popUntil((route) => route.isFirst);
-        } else {
-          setState(() {
-            _currentNavIndex = index;
-          });
-        }
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF2E4F3) : Colors.transparent,
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            iconWidget,
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected
-                    ? const Color(0xFF7D4A78)
-                    : const Color(0x802E1A2E),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

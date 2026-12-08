@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/log_in.dart';
 import 'package:library_app/ui/main_layout.dart';
+import 'package:library_app/core/widget/premium_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -184,35 +185,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 24),
 
                     // زر إنشاء الحساب
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF563054),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed: () {
-                          if (formState.currentState!.validate()) {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const MainLayout(),
-                              ),
-                            );
-                          }
-                        },
-                        child: const Text(
-                          "Create Account",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                    PremiumButton(
+                      text: "Create Account",
+                      onTap: () {
+                        if (formState.currentState!.validate()) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const MainLayout(),
+                            ),
+                          );
+                        }
+                      },
                     ),
                     const SizedBox(height: 12),
 

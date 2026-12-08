@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 //import 'package:library_app/ui/returndatebuttomsheet.dart';
 //import 'package:maktaba/ui/welcome-page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:library_app/l10n/app_localizations.dart';
 import 'package:library_app/cubit/locale_cubit.dart';
 import 'package:library_app/ui/welcome_screen.dart';
+import 'package:library_app/core/widget/bouncy_scroll.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,6 +37,11 @@ class MyApp extends StatelessWidget {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              textTheme: GoogleFonts.ibmPlexSansArabicTextTheme(),
+            ),
+            // ارتداد الحواف (rubber band) على كل الصفحات
+            scrollBehavior: const BouncyScrollBehavior(),
             home: const WelcomePageScreen(), // ضعي هنا اسم أول شاشة في تطبيقك
           );
         },

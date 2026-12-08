@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -161,129 +162,112 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget _buildOrderCard(Map<String, dynamic> order) {
     final List<Color> bookColors = order['bookColors'] as List<Color>;
 
-    return GestureDetector(
+    return PremiumCard(
       onTap: () {
         // لاحقاً: الانتقال إلى شاشة تفاصيل الطلب (Order Details)
       },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            // الصف العلوي: رقم الطلب والتاريخ + كبسولة الحالة
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      order['id'] as String,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E1A2E),
-                      ),
+      child: Column(
+        children: [
+          // الصف العلوي: رقم الطلب والتاريخ + كبسولة الحالة
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order['id'] as String,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2E1A2E),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      order['dateAndCount'] as String,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    order['dateAndCount'] as String,
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: order['statusBg'] as Color,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        order['statusIcon'] as IconData,
-                        size: order['status'] == 'Preparing' ? 8 : 13,
+                decoration: BoxDecoration(
+                  color: order['statusBg'] as Color,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      order['statusIcon'] as IconData,
+                      size: order['status'] == 'Preparing' ? 8 : 13,
+                      color: order['statusColor'] as Color,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      order['status'] as String,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
                         color: order['statusColor'] as Color,
                       ),
-                      const SizedBox(width: 5),
-                      Text(
-                        order['status'] as String,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: order['statusColor'] as Color,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(color: Color(0xFFF2E4F3), thickness: 1.5),
-            ),
-
-            // الصف السفلي: مصغّرات أغلفة الكتب + السعر وسهم التفاصيل
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: bookColors
-                      .map(
-                        (color) => Container(
-                          width: 24,
-                          height: 36,
-                          margin: const EdgeInsetsDirectional.only(end: 5),
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-                Row(
-                  children: [
-                    Text(
-                      order['price'] as String,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E1A2E),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
-                      color: Colors.black45,
                     ),
                   ],
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(color: Color(0xFFF2E4F3), thickness: 1.5),
+          ),
+
+          // الصف السفلي: مصغّرات أغلفة الكتب + السعر وسهم التفاصيل
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: bookColors
+                    .map(
+                      (color) => Container(
+                        width: 24,
+                        height: 36,
+                        margin: const EdgeInsetsDirectional.only(end: 5),
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+              Row(
+                children: [
+                  Text(
+                    order['price'] as String,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2E1A2E),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: Colors.black45,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

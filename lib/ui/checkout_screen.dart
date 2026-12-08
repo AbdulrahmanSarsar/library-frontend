@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/order_success_screen.dart';
+import 'package:library_app/core/widget/premium_button.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final int totalBooks;
@@ -107,30 +109,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ],
             ),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2E1A2E).withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+            PremiumCard(
+              padding: EdgeInsets.zero,
               child: Column(
                 children: [
                   // معاينة الخريطة المصغرة
                   Container(
                     height: 110,
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE5ECE9),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
+                    decoration: const BoxDecoration(color: Color(0xFFE5ECE9)),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -268,12 +255,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 22),
 
             // 3. شريط المجموع النهائي
-            Container(
+            PremiumCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -300,56 +283,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 18),
 
             // 4. زر تأكيد الطلب
-            Container(
-              width: double.infinity,
-              height: 54,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFA56B9F), Color(0xFF563054)],
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                ),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF563054).withValues(alpha: 0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const OrderSuccessScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.check_rounded, color: Colors.white, size: 22),
-                    SizedBox(width: 8),
-                    Text(
-                      'Confirm Order',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            PremiumButton(
+              text: 'Confirm Order',
+              icon: Icons.check_rounded,
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const OrderSuccessScreen()),
+                );
+              },
             ),
           ],
         ),
@@ -366,67 +308,61 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }) {
     final bool isSelected = _selectedPaymentMethod == index;
 
-    return GestureDetector(
+    return PremiumCard(
       onTap: () => setState(() => _selectedPaymentMethod = index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF7D4A78) : Colors.transparent,
-            width: 1.5,
+      padding: const EdgeInsets.all(14),
+      radius: 22,
+      side: BorderSide(
+        color: isSelected ? const Color(0xFF7D4A78) : Colors.transparent,
+        width: 1.5,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2E4F3),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: const Color(0xFF7D4A78), size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2E1A2E),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                color: isSelected ? const Color(0xFF7D4A78) : Colors.black26,
+              ),
+            ],
           ),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF2E4F3),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: const Color(0xFF7D4A78), size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E1A2E),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  isSelected
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_off_rounded,
-                  color: isSelected ? const Color(0xFF7D4A78) : Colors.black26,
-                ),
-              ],
-            ),
-            if (expandedChild != null) expandedChild,
-          ],
-        ),
+          if (expandedChild != null) expandedChild,
+        ],
       ),
     );
   }

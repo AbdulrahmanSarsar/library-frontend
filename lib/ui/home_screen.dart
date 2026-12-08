@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/ui/book_details.dart';
 import 'package:library_app/ui/classification_books.dart';
+import 'package:library_app/core/widget/book_card.dart';
+import 'package:library_app/core/widget/premium_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -146,12 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
 
               // 3. بطاقة تذكير الإرجاع
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                ),
+              PremiumCard(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -303,11 +301,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 270,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
                   itemCount: books.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final book = books[index];
-                    return GestureDetector(
+                    return BookCard(
+                      title: book['title'],
+                      author: book['author'],
+                      price: book['price'],
+                      available: book['available'],
                       onTap: () {
                         // الانتقال إلى الواجهة 07 وإخفاء الشريط السفلي
                         Navigator.of(context, rootNavigator: true).push(
@@ -316,62 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      child: SizedBox(
-                        width: 135,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              height: 195,
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF563054),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                book['title']!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              book['title']!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: Color(0xFF2E1A2E),
-                              ),
-                            ),
-                            Text(
-                              book['author']!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            Text(
-                              '${book['price']} • ${book['available']}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF7D4A78),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      width: 135,
                     );
                   },
                 ),
