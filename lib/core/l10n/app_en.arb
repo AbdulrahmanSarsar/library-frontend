@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "loginTitle": "Login",
+  "welcomeTitle": "Your Library in Your Pocket",
+  "welcomeSubtitle": "Browse the library's books, borrow what you like and set a return date for each book; we'll remind you before the due date.",
+  "createAccountBtn": "Create an account on your mobile phone",
+  "haveAccountLoginBtn": "I've account, LOGIN",
+  "termsAgreement": "By following, You agree to the Terms of Use and Privacy Policy",
+  "welcomeBack": "Welcome Back",
+  "mobileNumber": "Mobile Number",
+  "password": "Password",
+  "loginError": "Incorrect mobile number or password, please check and try again",
+  "loginBtn": "Login"
+}
