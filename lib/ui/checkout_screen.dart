@@ -141,8 +141,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF7D4A78)
-                                .withValues(alpha: 0.15),
+                            color:
+                                const Color(0xFF7D4A78).withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(

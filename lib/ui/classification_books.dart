@@ -125,8 +125,8 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2E1A2E)
-                                .withValues(alpha: 0.06),
+                            color:
+                                const Color(0xFF2E1A2E).withValues(alpha: 0.06),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),

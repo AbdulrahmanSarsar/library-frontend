@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/ui/order_details_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -106,8 +107,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2E1A2E)
-                              .withValues(alpha: 0.05),
+                          color:
+                              const Color(0xFF2E1A2E).withValues(alpha: 0.05),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -118,9 +119,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF563054),
+                        color:
+                            isSelected ? Colors.white : const Color(0xFF563054),
                       ),
                     ),
                   ),
@@ -163,7 +163,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
     return GestureDetector(
       onTap: () {
-        // لاحقاً: الانتقال إلى شاشة تفاصيل الطلب (Order Details)
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute(builder: (_) => const OrderDetailsScreen()));
       },
       child: Container(
         padding: const EdgeInsets.all(16),

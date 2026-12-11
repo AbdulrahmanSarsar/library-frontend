@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/ui/book_details.dart';
 import 'package:library_app/ui/classification_books.dart';
+import 'package:library_app/ui/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -107,8 +108,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Notifications')),
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
                         );
                       },
                       child: const SizedBox(
@@ -238,12 +241,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       selectedColor: const Color(0xFF563054),
                       backgroundColor: Colors.white,
                       labelStyle: TextStyle(
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF2E1A2E),
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                        color:
+                            isSelected ? Colors.white : const Color(0xFF2E1A2E),
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(40),

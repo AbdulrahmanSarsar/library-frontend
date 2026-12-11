@@ -3,6 +3,7 @@ import 'package:library_app/ui/home_screen.dart';
 import 'package:library_app/ui/search_screen.dart';
 import 'package:library_app/ui/cart_screen.dart';
 import 'package:library_app/ui/orders_screen.dart';
+import 'package:library_app/ui/profile_screen.dart';
 
 // import 'package:maktaba/ui/orders_screen.dart';
 // import 'package:maktaba/ui/account_screen.dart';
@@ -52,16 +53,7 @@ class _MainLayoutState extends State<MainLayout> {
 
           _buildTabNavigator(
             4,
-            const Center(
-              child: Text(
-                'واجهة حسابي ستُربط هنا',
-                style: TextStyle(
-                  color: Color(0xFF563054),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            const ProfileScreen(),
           ),
         ],
       ),

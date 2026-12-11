@@ -289,8 +289,8 @@ class _ReturnDateBottomSheetState extends State<ReturnDateBottomSheet> {
                         color: isSelected
                             ? null
                             : isInRange
-                            ? const Color(0xFFF2E4F3)
-                            : Colors.transparent,
+                                ? const Color(0xFFF2E4F3)
+                                : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: isToday && !isSelected
                             ? Border.all(
@@ -309,8 +309,9 @@ class _ReturnDateBottomSheetState extends State<ReturnDateBottomSheet> {
                           color: isSelected
                               ? Colors.white
                               : isDisabled
-                              ? const Color(0xFFD2A7C8).withValues(alpha: 0.6)
-                              : const Color(0xFF2E1A2E),
+                                  ? const Color(0xFFD2A7C8)
+                                      .withValues(alpha: 0.6)
+                                  : const Color(0xFF2E1A2E),
                         ),
                       ),
                     ),

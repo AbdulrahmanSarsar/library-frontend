@@ -126,8 +126,8 @@ class _CartScreenState extends State<CartScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2E1A2E)
-                              .withValues(alpha: 0.05),
+                          color:
+                              const Color(0xFF2E1A2E).withValues(alpha: 0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -191,8 +191,8 @@ class _CartScreenState extends State<CartScreen> {
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF563054)
-                              .withValues(alpha: 0.35),
+                          color:
+                              const Color(0xFF563054).withValues(alpha: 0.35),
                           blurRadius: 12,
                           offset: const Offset(0, 6),
                         ),
@@ -567,9 +567,8 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? Colors.white
-                            : const Color(0xFF563054),
+                        color:
+                            isSelected ? Colors.white : const Color(0xFF563054),
                       ),
                     ),
                   ),
@@ -680,8 +679,8 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
                       color: isPast
                           ? Colors.black26
                           : isSelected
-                          ? Colors.white
-                          : const Color(0xFF2E1A2E),
+                              ? Colors.white
+                              : const Color(0xFF2E1A2E),
                     ),
                   ),
                 ),
