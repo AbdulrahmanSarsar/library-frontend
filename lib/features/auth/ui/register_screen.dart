@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/router/main_layout.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
@@ -32,6 +33,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       body: SafeArea(
@@ -54,9 +57,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                "Create Account",
-                style: TextStyle(
+              Text(
+                t.registerTitle,
+                style: const TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                   color: AppColors.darkest,
@@ -69,9 +72,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. الاسم الكامل
-                    const Text(
-                      "Full Name",
-                      style: TextStyle(
+                    Text(
+                      t.fullName,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.dark,
                       ),
@@ -92,9 +95,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 14),
 
                     // 2. رقم الموبايل
-                    const Text(
-                      "Mobile Number",
-                      style: TextStyle(
+                    Text(
+                      t.mobileNumber,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.dark,
                       ),
@@ -116,9 +119,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 14),
 
                     // 3. كلمة المرور
-                    const Text(
-                      "Password",
-                      style: TextStyle(
+                    Text(
+                      t.password,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.dark,
                       ),
@@ -147,9 +150,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 14),
 
                     // 4. تأكيد كلمة المرور
-                    const Text(
-                      "Confirm Password",
-                      style: TextStyle(
+                    Text(
+                      t.confirmPassword,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.dark,
                       ),
@@ -187,7 +190,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     // زر إنشاء الحساب
                     PremiumButton(
-                      text: "Create Account",
+                      text: t.registerBtn,
                       onTap: () {
                         if (formState.currentState!.validate()) {
                           Navigator.pushReplacement(
@@ -205,9 +208,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          "Already have an account?",
-                          style: TextStyle(color: AppColors.dark, fontSize: 14),
+                        Text(
+                          t.alreadyHaveAccount,
+                          style: const TextStyle(
+                            color: AppColors.dark,
+                            fontSize: 14,
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -218,9 +224,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                             );
                           },
-                          child: const Text(
-                            "Log in",
-                            style: TextStyle(
+                          child: Text(
+                            t.loginBtn,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,

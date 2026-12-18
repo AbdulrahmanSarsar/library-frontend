@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/catalog/ui/book_details_screen.dart';
@@ -43,6 +44,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       body: SafeArea(
@@ -52,9 +55,9 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Search",
-                style: TextStyle(
+              Text(
+                t.navSearch,
+                style: const TextStyle(
                   color: AppColors.darkest,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
@@ -64,7 +67,7 @@ class _SearchScreenState extends State<SearchScreen> {
               TextField(
                 controller: searchController,
                 decoration: InputDecoration(
-                  hintText: "Search for a book, author, or category",
+                  hintText: t.searchHint,
                   fillColor: Colors.white,
                   filled: true,
                   suffixIcon: IconButton(
@@ -85,9 +88,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
-                "Categories",
-                style: TextStyle(
+              Text(
+                t.categories,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppColors.darkest,
@@ -97,7 +100,6 @@ class _SearchScreenState extends State<SearchScreen> {
               PremiumCard(
                 padding: EdgeInsets.zero,
                 radius: 22,
-                // Material شفاف مشان تبين موجة الضغط تبع ListTile
                 child: Material(
                   type: MaterialType.transparency,
                   child: ListTile(
@@ -109,11 +111,11 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       );
                     },
-                    title: const Text(
-                      "History",
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    title: Text(
+                      t.catHistory,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text("14 books"),
+                    subtitle: Text(t.booksCount(14)),
                     leading: Container(
                       width: 42,
                       height: 42,
@@ -128,20 +130,20 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Books",
-                    style: TextStyle(
+                    t.books,
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppColors.darkest,
                       fontSize: 18,
                     ),
                   ),
                   Text(
-                    "3 results",
-                    style: TextStyle(
+                    t.resultsCount(books.length),
+                    style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -159,7 +161,6 @@ class _SearchScreenState extends State<SearchScreen> {
                     child: PremiumCard(
                       padding: EdgeInsets.zero,
                       radius: 22,
-                      // Material شفاف مشان تبين موجة الضغط تبع ListTile
                       child: Material(
                         type: MaterialType.transparency,
                         child: ListTile(
@@ -193,9 +194,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 },
               ),
               const SizedBox(height: 14),
-              const Text(
-                "Recent searches",
-                style: TextStyle(
+              Text(
+                t.recentSearches,
+                style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -38,6 +39,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
@@ -69,9 +72,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           ),
         ),
-        title: const Text(
-          'Checkout',
-          style: TextStyle(
+        title: Text(
+          t.checkout,
+          style: const TextStyle(
             color: AppColors.darkest,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -87,9 +90,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Delivery Location',
-                  style: TextStyle(
+                Text(
+                  t.deliveryLocation,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.darkest,
@@ -99,9 +102,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onPressed: () {
                     // لاحقاً: فتح واجهة اختيار الموقع على الخريطة
                   },
-                  child: const Text(
-                    'Change',
-                    style: TextStyle(
+                  child: Text(
+                    t.change,
+                    style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -160,11 +163,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              const Text(
                                 'Damascus - Al-Mazzeh - Next to the Mosque',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -172,10 +175,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   color: AppColors.darkest,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Detected from your current location',
-                                style: TextStyle(
+                                t.detectedLocation,
+                                style: const TextStyle(
                                   fontSize: 11,
                                   color: Colors.black54,
                                 ),
@@ -193,9 +196,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 20),
 
             // 2. قسم طريقة الدفع
-            const Text(
-              'Payment Method',
-              style: TextStyle(
+            Text(
+              t.paymentMethod,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppColors.darkest,
@@ -207,8 +210,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _buildPaymentOptionCard(
               index: 0,
               icon: Icons.payments_outlined,
-              title: 'Cash on Delivery',
-              subtitle: 'Pay when you receive the books',
+              title: t.cashOnDelivery,
+              subtitle: t.cashOnDeliverySub,
             ),
             const SizedBox(height: 10),
 
@@ -216,8 +219,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _buildPaymentOptionCard(
               index: 1,
               icon: Icons.credit_card_rounded,
-              title: 'Bank Card',
-              subtitle: 'We only save the last 4 digits',
+              title: t.bankCard,
+              subtitle: t.bankCardSub,
               expandedChild: _selectedPaymentMethod == 1
                   ? Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -226,7 +229,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           Expanded(
                             flex: 2,
                             child: _buildMiniField(
-                              label: 'Cardholder Name',
+                              label: t.cardholderName,
                               controller: _cardHolderController,
                             ),
                           ),
@@ -234,7 +237,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           Expanded(
                             flex: 1,
                             child: _buildMiniField(
-                              label: 'Last 4 digits',
+                              label: t.last4Digits,
                               controller: _last4DigitsController,
                               isNumber: true,
                             ),
@@ -250,8 +253,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _buildPaymentOptionCard(
               index: 2,
               icon: Icons.account_balance_wallet_outlined,
-              title: 'E-Wallet',
-              subtitle: 'Pay using your wallet number',
+              title: t.eWallet,
+              subtitle: t.eWalletSub,
             ),
 
             const SizedBox(height: 22),
@@ -263,7 +266,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Total (${widget.totalBooks} books)',
+                    t.totalBooksLabel(widget.totalBooks),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -286,7 +289,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
             // 4. زر تأكيد الطلب
             PremiumButton(
-              text: 'Confirm Order',
+              text: t.confirmOrder,
               icon: Icons.check_rounded,
               onTap: () {
                 Navigator.pushReplacement(

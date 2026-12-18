@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/catalog/ui/book_details_screen.dart';
 import 'package:library_app/features/catalog/ui/category_books_screen.dart';
-import 'package:library_app/features/catalog/ui/widgets/book_card.dart';
+import 'package:library_app/features/catalog/ui/widget/book_card.dart';
+
+import 'package:library_app/features/home/ui/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,32 +19,24 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController searchController = TextEditingController();
   int selectedCategoryIndex = 0;
 
-  final List<String> categories = [
-    'All',
-    'Novels',
-    'History',
-    'Philosophy',
-    'Science',
-  ];
-
   final List books = [
     {
       'title': 'Men in the Sun',
       'author': 'Ghassan Kanafani',
       'price': '2,000 SYP',
-      'available': '4 available',
+      'availableCount': 4,
     },
     {
       'title': 'Season of Migration',
       'author': 'Tayeb Salih',
       'price': '2,500 SYP',
-      'available': '5 available',
+      'availableCount': 5,
     },
     {
       'title': 'Granada Trilogy',
       'author': 'Radwa Ashour',
       'price': '3,000 SYP',
-      'available': '2 available',
+      'availableCount': 2,
     },
   ];
 
@@ -53,12 +48,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
+    final List<String> categories = [
+      t.catAll,
+      t.catNovels,
+      t.catHistory,
+      t.catPhilosophy,
+      t.catScience,
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          // مسافة 95 في الأسفل حتى لا يغطي الشريط العائم على الكتب
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 95),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,9 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 22,
                         backgroundColor: AppColors.light,
                         child: Text(
@@ -81,18 +85,18 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Good evening',
-                            style: TextStyle(
+                            t.goodEvening,
+                            style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black54,
                             ),
                           ),
-                          Text(
+                          const Text(
                             'Sara',
                             style: TextStyle(
                               fontSize: 16,
@@ -110,8 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Notifications')),
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
                         );
                       },
                       child: const SizedBox(
@@ -132,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(
                 controller: searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search for a book, author, or category',
+                  hintText: t.searchHint,
                   prefixIcon: const Icon(
                     Icons.search,
                     color: AppColors.primary,
@@ -153,15 +159,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Due soon',
-                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                          t.dueSoon,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
+                        const SizedBox(height: 4),
+                        const Text(
                           'The Alchemist',
                           style: TextStyle(
                             fontSize: 16,
@@ -169,10 +178,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: AppColors.darkest,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Return: Wed, Dec 9',
-                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                          '${t.returnPrefix} Wed, Dec 9',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
                         ),
                       ],
                     ),
@@ -184,10 +196,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.primary, width: 3),
                       ),
-                      child: const Column(
+                      child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
+                          const Text(
                             '3',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -195,8 +207,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           Text(
-                            'days',
-                            style: TextStyle(
+                            t.days,
+                            style: const TextStyle(
                               fontSize: 10,
                               color: Colors.black54,
                             ),
@@ -209,10 +221,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 18),
 
-              // 4. التصنيفات (الضغط على أي تصنيف غير All ينقل للواجهة 05)
-              const Text(
-                'Categories',
-                style: TextStyle(
+              // 4. التصنيفات
+              Text(
+                t.categories,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.darkest,
@@ -244,7 +256,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       onSelected: (_) {
                         setState(() => selectedCategoryIndex = index);
                         if (index != 0) {
-                          // الانتقال إلى الواجهة 05 مع إبقاء الشريط السفلي ظاهراً
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -263,9 +274,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Available now',
-                    style: TextStyle(
+                  Text(
+                    t.availableNow,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppColors.darkest,
@@ -280,9 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       );
                     },
-                    child: const Text(
-                      'See all',
-                      style: TextStyle(
+                    child: Text(
+                      t.seeAll,
+                      style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
@@ -303,12 +314,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   itemBuilder: (context, index) {
                     final book = books[index];
                     return BookCard(
-                      title: book['title'],
-                      author: book['author'],
-                      price: book['price'],
-                      available: book['available'],
+                      title: book['title'] as String,
+                      author: book['author'] as String,
+                      price: book['price'] as String,
+                      available: t.availableCount(
+                        book['availableCount'] as int,
+                      ),
                       onTap: () {
-                        // الانتقال إلى الواجهة 07 وإخفاء الشريط السفلي
                         Navigator.of(context, rootNavigator: true).push(
                           MaterialPageRoute(
                             builder: (_) => const BookDetails(),

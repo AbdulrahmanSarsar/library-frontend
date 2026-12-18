@@ -5,6 +5,7 @@ import 'package:library_app/features/basket/ui/basket_screen.dart';
 import 'package:library_app/features/home/ui/home_screen.dart';
 import 'package:library_app/features/orders/ui/orders_screen.dart';
 import 'package:library_app/features/search/ui/search_screen.dart';
+import 'package:library_app/features/profile/ui/profile_screen.dart';
 
 // import 'package:maktaba/ui/orders_screen.dart';
 // import 'package:maktaba/ui/account_screen.dart';
@@ -52,19 +53,7 @@ class _MainLayoutState extends State<MainLayout> {
           _buildTabNavigator(2, const CartScreen()), // 08 السلة
           _buildTabNavigator(3, const OrdersScreen()),
 
-          _buildTabNavigator(
-            4,
-            const Center(
-              child: Text(
-                'واجهة حسابي ستُربط هنا',
-                style: TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
+          _buildTabNavigator(4, const ProfileScreen()),
         ],
       ),
       bottomNavigationBar: AppleTabBar(
