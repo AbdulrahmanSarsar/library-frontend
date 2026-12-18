@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 
@@ -25,7 +26,6 @@ class _ReturnDateBottomSheet extends StatefulWidget {
 }
 
 class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
-  final List<String> _durations = ['1 Week', '2 Weeks', '3 Weeks', '1 Month'];
   int _selectedDurationIndex = 1; // "أسبوعان" محدد افتراضياً كما في التصميم
 
   // أيام شهر كانون الأول 2026 (يبدأ الثلاثاء 1 كانون الأول)
@@ -72,6 +72,14 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final List<String> durations = [
+      t.duration1Week,
+      t.duration2Weeks,
+      t.duration3Weeks,
+      t.duration1Month,
+    ];
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       decoration: const BoxDecoration(
@@ -94,7 +102,7 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
 
           // 2. العنوان مع اسم الكتاب
           Text(
-            'Return Date for "${widget.bookTitle}"',
+            t.returnDateForBook(widget.bookTitle),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 18,
@@ -110,7 +118,7 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               shrinkWrap: true,
-              itemCount: _durations.length,
+              itemCount: durations.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final isSelected = _selectedDurationIndex == index;
@@ -132,7 +140,7 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      _durations[index],
+                      durations[index],
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -256,15 +264,15 @@ class _ReturnDateBottomSheetState extends State<_ReturnDateBottomSheet> {
           const SizedBox(height: 12),
 
           // 7. ملاحظة الحد الأقصى للاستعارة
-          const Text(
-            'You can select a return date up to Jan 5 (30 days)',
-            style: TextStyle(fontSize: 11, color: Colors.black54),
+          Text(
+            t.maxBorrowNote,
+            style: const TextStyle(fontSize: 11, color: Colors.black54),
           ),
           const SizedBox(height: 16),
 
           // 8. زر تأكيد الموعد
           PremiumButton(
-            text: 'Confirm Date: $_formattedSelectedDate',
+            text: t.confirmDate(_formattedSelectedDate),
             // إرجاع التاريخ المختار إلى شاشة السلة وتحديث البطاقة
             onTap: () => Navigator.pop(context, _formattedSelectedDate),
           ),

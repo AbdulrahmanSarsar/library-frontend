@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/router/main_layout.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
@@ -16,6 +17,8 @@ class OrderSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       body: SafeArea(
@@ -54,20 +57,20 @@ class OrderSuccessScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // 2. العنوان والنص التوضيحي
-              const Text(
-                'Order Sent Successfully',
+              Text(
+                t.orderSentSuccess,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: AppColors.darkest,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Your order is now being prepared, and we will send you a notification as soon as it leaves the library.',
+              Text(
+                t.orderSentSubtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   height: 1.5,
                   color: Colors.black54,
@@ -100,18 +103,18 @@ class OrderSuccessScreen extends StatelessWidget {
                             color: AppColors.preparingBg,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.circle,
                                 size: 8,
                                 color: AppColors.preparing,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
-                                'Preparing',
-                                style: TextStyle(
+                                t.statusPreparing,
+                                style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.preparing,
@@ -143,9 +146,9 @@ class OrderSuccessScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
-                              'Earliest return date',
-                              style: TextStyle(
+                            Text(
+                              t.earliestReturnDate,
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.black54,
                               ),
@@ -171,7 +174,7 @@ class OrderSuccessScreen extends StatelessWidget {
 
               // 4. زر متابعة الطلب
               PremiumButton(
-                text: 'Track Order',
+                text: t.trackOrder,
                 onTap: () {
                   // الانتقال إلى MainLayout مع فتح تبويب "طلباتي" (index: 3)
                   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
@@ -194,9 +197,9 @@ class OrderSuccessScreen extends StatelessWidget {
                     (route) => false,
                   );
                 },
-                child: const Text(
-                  'Back to Home',
-                  style: TextStyle(
+                child: Text(
+                  t.backToHome,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,

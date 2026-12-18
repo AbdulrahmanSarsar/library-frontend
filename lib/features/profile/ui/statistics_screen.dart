@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
+import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/premium_card.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -9,70 +12,66 @@ class StatisticsScreen extends StatefulWidget {
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
   int selectedPeriodIndex = 1; // 0: 3 Months, 1: 6 Months, 2: 1 Year
-  final List<String> periods = ['3 Months', '6 Months', '1 Year'];
-
-  List get periodDatasets => [
-        {
-          'total': '8',
-          'subtitle': 'books in 3 months',
-          'genre': 'Novels',
-          'genreSub': '5 of 8 books · 63%',
-          'bars': [
-            ('Oct', 2, false),
-            ('Nov', 4, true),
-            ('Dec', 2, false),
-          ],
-          'orders': [
-            ('Delivered', 3, 0.75, const Color(0xFF2E7D32)),
-            ('Shipped', 1, 0.25, const Color(0xFF1E88E5)),
-            ('Preparing', 0, 0.0, const Color(0xFFE65100)),
-          ],
-        },
-        {
-          'total': '14',
-          'subtitle': 'books in 6 months',
-          'genre': 'Novels',
-          'genreSub': '9 of 14 books · 64%',
-          'bars': [
-            ('Jul', 1, false),
-            ('Aug', 2, false),
-            ('Sep', 3, false),
-            ('Oct', 2, false),
-            ('Nov', 4, true),
-            ('Dec', 2, false),
-          ],
-          'orders': [
-            ('Delivered', 5, 0.72, const Color(0xFF2E7D32)),
-            ('Shipped', 1, 0.16, const Color(0xFF1E88E5)),
-            ('Preparing', 1, 0.16, const Color(0xFFE65100)),
-          ],
-        },
-        {
-          'total': '26',
-          'subtitle': 'books in 1 year',
-          'genre': 'Novels',
-          'genreSub': '17 of 26 books · 65%',
-          'bars': [
-            ('Q1', 5, false),
-            ('Q2', 6, false),
-            ('Q3', 6, false),
-            ('Q4', 9, true),
-          ],
-          'orders': [
-            ('Delivered', 11, 0.85, const Color(0xFF2E7D32)),
-            ('Shipped', 1, 0.10, const Color(0xFF1E88E5)),
-            ('Preparing', 1, 0.10, const Color(0xFFE65100)),
-          ],
-        },
-      ];
 
   @override
   Widget build(BuildContext context) {
-    const primaryRose = Color(0xFFE62E7A);
-    const softPinkBg = Color(0xFFFDF2F6);
-    const borderPink = Color(0xFFF3D1DF);
-    const textDark = Color(0xFF2E1A2E);
-    const textMuted = Color(0xFF757575);
+    final t = AppLocalizations.of(context)!;
+    final List<String> periods = [
+      t.period3Months,
+      t.period6Months,
+      t.period1Year,
+    ];
+
+    final List periodDatasets = [
+      {
+        'total': '8',
+        'subtitle': 'books in 3 months',
+        'genre': t.catNovels,
+        'genreSub': '5 of 8 books · 63%',
+        'bars': [('Oct', 2, false), ('Nov', 4, true), ('Dec', 2, false)],
+        'orders': [
+          (t.statusDelivered, 3, 0.75, AppColors.delivered),
+          (t.statusShipped, 1, 0.25, AppColors.sent),
+          (t.statusPreparing, 0, 0.0, AppColors.preparing),
+        ],
+      },
+      {
+        'total': '14',
+        'subtitle': 'books in 6 months',
+        'genre': t.catNovels,
+        'genreSub': '9 of 14 books · 64%',
+        'bars': [
+          ('Jul', 1, false),
+          ('Aug', 2, false),
+          ('Sep', 3, false),
+          ('Oct', 2, false),
+          ('Nov', 4, true),
+          ('Dec', 2, false),
+        ],
+        'orders': [
+          (t.statusDelivered, 5, 0.72, AppColors.delivered),
+          (t.statusShipped, 1, 0.16, AppColors.sent),
+          (t.statusPreparing, 1, 0.16, AppColors.preparing),
+        ],
+      },
+      {
+        'total': '26',
+        'subtitle': 'books in 1 year',
+        'genre': t.catNovels,
+        'genreSub': '17 of 26 books · 65%',
+        'bars': [
+          ('Q1', 5, false),
+          ('Q2', 6, false),
+          ('Q3', 6, false),
+          ('Q4', 9, true),
+        ],
+        'orders': [
+          (t.statusDelivered, 11, 0.85, AppColors.delivered),
+          (t.statusShipped, 1, 0.10, AppColors.sent),
+          (t.statusPreparing, 1, 0.10, AppColors.preparing),
+        ],
+      },
+    ];
 
     final data = periodDatasets[selectedPeriodIndex];
     final bars = data['bars'] as List<(String, int, bool)>;
@@ -80,49 +79,43 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final maxBarVal = bars.map((e) => e.$2).reduce((a, b) => a > b ? a : b);
 
     return Scaffold(
-      backgroundColor: softPinkBg,
+      backgroundColor: AppColors.lightest,
       appBar: AppBar(
-        backgroundColor: softPinkBg,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        automaticallyImplyLeading: false,
-        leadingWidth: 64,
         leading: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 16),
-          child: Center(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(22),
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: textDark.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+          padding: const EdgeInsets.all(6.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.darkest.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-                child: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 18,
-                  color: textDark,
-                ),
+              ],
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: AppColors.darkest,
               ),
+              onPressed: () => Navigator.pop(context),
             ),
           ),
         ),
-        title: const Text(
-          'My Statistics',
-          style: TextStyle(
-            color: textDark,
+        title: Text(
+          t.myStatistics,
+          style: const TextStyle(
+            color: AppColors.darkest,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: 20,
           ),
         ),
       ),
@@ -136,40 +129,54 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 final isSelected = selectedPeriodIndex == index;
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: ChoiceChip(
-                    label: Text(periods[index]),
-                    selected: isSelected,
-                    onSelected: (_) =>
-                        setState(() => selectedPeriodIndex = index),
-                    selectedColor: primaryRose,
-                    backgroundColor: Colors.white,
-                    showCheckmark: false,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : textDark,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      side: BorderSide(
-                        color: isSelected ? primaryRose : borderPink,
+                  child: GestureDetector(
+                    onTap: () => setState(() => selectedPeriodIndex = index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [AppColors.mid, AppColors.dark],
+                                begin: Alignment.centerRight,
+                                end: Alignment.centerLeft,
+                              )
+                            : null,
+                        color: isSelected ? null : Colors.white,
+                        borderRadius: BorderRadius.circular(25),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.darkest.withValues(alpha: 0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        periods[index],
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : AppColors.dark,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ),
                 );
               }),
             ),
-            const SizedBox(height: 16),
-            _buildCard(
-              borderPink: borderPink,
-              textDark: textDark,
+            const SizedBox(height: 18),
+            PremiumCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Books Borrowed',
-                    style: TextStyle(
-                      color: textMuted,
+                  Text(
+                    t.booksBorrowed,
+                    style: const TextStyle(
+                      color: Colors.black54,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),
@@ -182,7 +189,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       Text(
                         data['total'] as String,
                         style: const TextStyle(
-                          color: textDark,
+                          color: AppColors.darkest,
                           fontWeight: FontWeight.bold,
                           fontSize: 30,
                         ),
@@ -191,7 +198,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       Text(
                         data['subtitle'] as String,
                         style: const TextStyle(
-                          color: textMuted,
+                          color: Colors.black54,
                           fontSize: 12.5,
                         ),
                       ),
@@ -204,8 +211,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: bars.map((bar) {
-                        final double barHeight =
-                            maxBarVal > 0 ? (bar.$2 / maxBarVal) * 85 : 10;
+                        final double barHeight = maxBarVal > 0
+                            ? (bar.$2 / maxBarVal) * 85
+                            : 10;
                         final bool isHighlight = bar.$3;
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -213,7 +221,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             Text(
                               '${bar.$2}',
                               style: TextStyle(
-                                color: isHighlight ? primaryRose : textMuted,
+                                color: isHighlight
+                                    ? AppColors.primary
+                                    : Colors.black54,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -225,8 +235,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               height: barHeight.clamp(12.0, 85.0),
                               decoration: BoxDecoration(
                                 color: isHighlight
-                                    ? primaryRose
-                                    : primaryRose.withValues(alpha: 0.25),
+                                    ? AppColors.primary
+                                    : AppColors.primary.withValues(alpha: 0.25),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
@@ -234,7 +244,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             Text(
                               bar.$1,
                               style: TextStyle(
-                                color: isHighlight ? textDark : textMuted,
+                                color: isHighlight
+                                    ? AppColors.darkest
+                                    : Colors.black54,
                                 fontWeight: isHighlight
                                     ? FontWeight.bold
                                     : FontWeight.normal,
@@ -250,16 +262,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _buildCard(
-              borderPink: borderPink,
-              textDark: textDark,
+            PremiumCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Orders by Status',
-                    style: TextStyle(
-                      color: textMuted,
+                  Text(
+                    t.ordersByStatus,
+                    style: const TextStyle(
+                      color: Colors.black54,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),
@@ -276,7 +286,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               Text(
                                 order.$1,
                                 style: const TextStyle(
-                                  color: textDark,
+                                  color: AppColors.darkest,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
@@ -284,7 +294,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               Text(
                                 '${order.$2}',
                                 style: const TextStyle(
-                                  color: textDark,
+                                  color: AppColors.darkest,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -297,9 +307,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             child: LinearProgressIndicator(
                               value: order.$3,
                               minHeight: 7,
-                              backgroundColor: softPinkBg,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(order.$4),
+                              backgroundColor: AppColors.lightest,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                order.$4,
+                              ),
                             ),
                           ),
                         ],
@@ -310,21 +321,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _buildCard(
-              borderPink: borderPink,
-              textDark: textDark,
+            PremiumCard(
               child: Row(
                 children: [
                   Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAECD8),
+                      color: AppColors.light,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.menu_book_rounded,
-                      color: Color(0xFFC47A2C),
+                      color: AppColors.darkest,
                       size: 22,
                     ),
                   ),
@@ -334,9 +343,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Favorite Genre: ${data['genre']}',
+                          t.favoriteGenre(data['genre'] as String),
                           style: const TextStyle(
-                            color: textDark,
+                            color: AppColors.darkest,
                             fontWeight: FontWeight.bold,
                             fontSize: 14.5,
                           ),
@@ -345,7 +354,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         Text(
                           data['genreSub'] as String,
                           style: const TextStyle(
-                            color: textMuted,
+                            color: Colors.black54,
                             fontSize: 12,
                           ),
                         ),
@@ -358,30 +367,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildCard({
-    required Color borderPink,
-    required Color textDark,
-    required Widget child,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderPink),
-        boxShadow: [
-          BoxShadow(
-            color: textDark.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 
 class AppleTabBar extends StatelessWidget {
@@ -16,20 +17,20 @@ class AppleTabBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final int cartCount;
 
-  static const _items = [
-    (CupertinoIcons.house, CupertinoIcons.house_fill, 'Home'),
-    (CupertinoIcons.search, CupertinoIcons.search, 'Search'),
-    (CupertinoIcons.bag, CupertinoIcons.bag_fill, 'Cart'),
-    (CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, 'Orders'),
-    (CupertinoIcons.person, CupertinoIcons.person_fill, 'Account'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final items = [
+      (CupertinoIcons.house, CupertinoIcons.house_fill, t.navHome),
+      (CupertinoIcons.search, CupertinoIcons.search, t.navSearch),
+      (CupertinoIcons.bag, CupertinoIcons.bag_fill, t.navCart),
+      (CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, t.navOrders),
+      (CupertinoIcons.person, CupertinoIcons.person_fill, t.navProfile),
+    ];
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        // الظل برّا، لأن القص (ClipRRect) بيقص الظل لو كان جوّا
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(34),
@@ -44,20 +45,19 @@ class AppleTabBar extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(34),
             child: BackdropFilter(
-              // هاد اللي بيعمل الزجاج: بيغبّش المحتوى اللي ورا الشريط
               filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: Container(
                 height: 60,
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  color: AppColors.glass, // أبيض شفاف
+                  color: AppColors.glass,
                   borderRadius: BorderRadius.circular(34),
                   border: Border.all(color: Colors.white),
                 ),
                 child: Row(
                   children: [
-                    for (var i = 0; i < _items.length; i++)
-                      Expanded(child: _tab(i)),
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(child: _tab(i, items[i])),
                   ],
                 ),
               ),
@@ -68,9 +68,9 @@ class AppleTabBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(int index) {
+  Widget _tab(int index, (IconData, IconData, String) item) {
     final selected = currentIndex == index;
-    final (icon, activeIcon, label) = _items[index];
+    final (icon, activeIcon, label) = item;
     final color = selected ? AppColors.primary : AppColors.darkest;
 
     Widget iconWidget = Icon(
@@ -82,7 +82,6 @@ class AppleTabBar extends StatelessWidget {
       iconWidget = Badge(label: Text('$cartCount'), child: iconWidget);
     }
 
-    // بدون كلام تحت الأيقونة، بس الاسم بيضل لقارئ الشاشة
     return Semantics(
       label: label,
       button: true,

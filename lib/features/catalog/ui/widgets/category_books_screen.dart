@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
+import 'package:library_app/core/theme/app_colors.dart';
 
 class ClassificationBooks extends StatefulWidget {
   const ClassificationBooks({super.key});
@@ -8,7 +10,6 @@ class ClassificationBooks extends StatefulWidget {
 
 class _ClassificationBooksState extends State<ClassificationBooks> {
   final TextEditingController _searchController = TextEditingController();
-  final List<String> _filters = ['Available ', 'Latest', 'Price'];
   int _selectedFilterIndex = 0;
 
   @override
@@ -19,8 +20,15 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final List<String> filters = [
+      t.filterAvailable,
+      t.filterLatest,
+      t.filterPrice,
+    ];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF2E4F3),
+      backgroundColor: AppColors.lightest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -33,7 +41,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E1A2E).withValues(alpha: 0.08),
+                  color: AppColors.darkest.withValues(alpha: 0.08),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -44,16 +52,16 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
               icon: const Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 18,
-                color: Color(0xFF2E1A2E),
+                color: AppColors.darkest,
               ),
               onPressed: () => Navigator.pop(context),
             ),
           ),
         ),
-        title: const Text(
-          'Novels',
-          style: TextStyle(
-            color: Color(0xFF2E1A2E),
+        title: Text(
+          t.catNovels,
+          style: const TextStyle(
+            color: AppColors.darkest,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -72,7 +80,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF2E1A2E).withValues(alpha: 0.08),
+                    color: AppColors.darkest.withValues(alpha: 0.08),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -82,7 +90,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                 padding: EdgeInsets.zero,
                 icon: const Icon(
                   Icons.filter_list_rounded,
-                  color: Color(0xFF2E1A2E),
+                  color: AppColors.darkest,
                   size: 22,
                 ),
                 onPressed: () {},
@@ -99,7 +107,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: _filters.length,
+                itemCount: filters.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final bool isSelected = _selectedFilterIndex == index;
@@ -116,7 +124,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                       decoration: BoxDecoration(
                         gradient: isSelected
                             ? const LinearGradient(
-                                colors: [Color(0xFFA56B9F), Color(0xFF563054)],
+                                colors: [AppColors.mid, AppColors.dark],
                                 begin: Alignment.centerRight,
                                 end: Alignment.centerLeft,
                               )
@@ -125,19 +133,16 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                const Color(0xFF2E1A2E).withValues(alpha: 0.06),
+                            color: AppColors.darkest.withValues(alpha: 0.06),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
                         ],
                       ),
                       child: Text(
-                        _filters[index],
+                        filters[index],
                         style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF2E1A2E),
+                          color: isSelected ? Colors.white : AppColors.darkest,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -152,7 +157,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
               child: Center(
                 child: Text(
                   'قائمة الكتب ستظهر هنا',
-                  style: TextStyle(color: Color(0xFF563054)),
+                  style: TextStyle(color: AppColors.dark),
                 ),
               ),
             ),
