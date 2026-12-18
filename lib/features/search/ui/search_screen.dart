@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
-import 'package:library_app/features/catalog/ui/widgets/book_details_screen.dart';
-import 'package:library_app/features/catalog/ui/widgets/category_books_screen.dart';
+import 'package:library_app/features/catalog/ui/book_details_screen.dart';
+import 'package:library_app/features/catalog/ui/category_books_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
