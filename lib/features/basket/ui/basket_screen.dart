@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -56,15 +57,17 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text(
-          'Borrow Cart',
-          style: TextStyle(
+        title: Text(
+          t.borrowCart,
+          style: const TextStyle(
             color: AppColors.darkest,
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -81,7 +84,7 @@ class _CartScreenState extends State<CartScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '$_totalBooksCount books',
+                t.booksCount(_totalBooksCount),
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 13,
@@ -93,10 +96,10 @@ class _CartScreenState extends State<CartScreen> {
         ],
       ),
       body: _cartItems.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
-                'Your borrow cart is empty',
-                style: TextStyle(
+                t.emptyCart,
+                style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -116,7 +119,7 @@ class _CartScreenState extends State<CartScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = _cartItems[index];
-                      return _buildCartItemCard(item, index);
+                      return _buildCartItemCard(item, index, t);
                     },
                   ),
 
@@ -139,12 +142,12 @@ class _CartScreenState extends State<CartScreen> {
                     child: Column(
                       children: [
                         _buildSummaryRow(
-                          label: 'Total copies',
+                          label: t.totalCopies,
                           value: '$_totalBooksCount',
                         ),
                         const SizedBox(height: 10),
                         _buildSummaryRow(
-                          label: 'Earliest return date',
+                          label: t.earliestReturnDate,
                           value: 'Dec 20',
                         ),
                         const Padding(
@@ -157,9 +160,9 @@ class _CartScreenState extends State<CartScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Total',
-                              style: TextStyle(
+                            Text(
+                              t.total,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.darkest,
@@ -183,7 +186,7 @@ class _CartScreenState extends State<CartScreen> {
 
                   // 3. زر متابعة لإتمام الطلب
                   PremiumButton(
-                    text: 'Proceed to Checkout',
+                    text: t.proceedToCheckout,
                     onTap: () {
                       Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
@@ -202,7 +205,11 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   // بطاقة الكتاب الواحد داخل السلة
-  Widget _buildCartItemCard(Map<String, dynamic> item, int index) {
+  Widget _buildCartItemCard(
+    Map<String, dynamic> item,
+    int index,
+    AppLocalizations t,
+  ) {
     return PremiumCard(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -246,7 +253,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
                 const SizedBox(height: 6),
-                // كبسولة موعد الإرجاع (تفتح لاحقاً الواجهة 09 اختيار الموعد)
+                // كبسولة موعد الإرجاع
                 GestureDetector(
                   onTap: () async {
                     final newDate = await showReturnDatePickerSheet(
@@ -278,7 +285,7 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Return ${item['returnDate']}',
+                          '${t.returnPrefix} ${item['returnDate']}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 
 class ClassificationBooks extends StatefulWidget {
@@ -9,7 +10,6 @@ class ClassificationBooks extends StatefulWidget {
 
 class _ClassificationBooksState extends State<ClassificationBooks> {
   final TextEditingController _searchController = TextEditingController();
-  final List<String> _filters = ['Available ', 'Latest', 'Price'];
   int _selectedFilterIndex = 0;
 
   @override
@@ -20,6 +20,13 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final List<String> filters = [
+      t.filterAvailable,
+      t.filterLatest,
+      t.filterPrice,
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
@@ -51,9 +58,9 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
             ),
           ),
         ),
-        title: const Text(
-          'Novels',
-          style: TextStyle(
+        title: Text(
+          t.catNovels,
+          style: const TextStyle(
             color: AppColors.darkest,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -100,7 +107,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: _filters.length,
+                itemCount: filters.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final bool isSelected = _selectedFilterIndex == index;
@@ -133,7 +140,7 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                         ],
                       ),
                       child: Text(
-                        _filters[index],
+                        filters[index],
                         style: TextStyle(
                           color: isSelected ? Colors.white : AppColors.darkest,
                           fontSize: 14,

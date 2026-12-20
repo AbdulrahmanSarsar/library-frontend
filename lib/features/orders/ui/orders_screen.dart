@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/orders/ui/order_details.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -10,8 +12,8 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  // فلاتر الحالة الأربعة كما في التصميم
-  final List<String> _filters = ['All', 'Preparing', 'Sent', 'Delivered'];
+  // مفاتيح التصفية الثابتة لضمان عمل الفلترة بغض النظر عن لغة العرض
+  final List<String> _filterKeys = ['All', 'Preparing', 'Sent', 'Delivered'];
   int _selectedFilterIndex = 0;
 
   // قائمة الطلبات (بيانات تجريبية مطابقة للتصميم لحين الربط مع الباك-إند)
@@ -51,13 +53,33 @@ class _OrdersScreenState extends State<OrdersScreen> {
   // تصفية الطلبات تلقائياً حسب الكبسولة المختارة
   List get _filteredOrders {
     if (_selectedFilterIndex == 0) return _orders;
-    final selectedStatus = _filters[_selectedFilterIndex];
+    final selectedStatus = _filterKeys[_selectedFilterIndex];
     return _orders.where((order) => order['status'] == selectedStatus).toList();
+  }
+
+  String _localizedStatus(String statusKey, AppLocalizations t) {
+    switch (statusKey) {
+      case 'Preparing':
+        return t.statusPreparing;
+      case 'Sent':
+        return t.statusSent;
+      case 'Delivered':
+        return t.statusDelivered;
+      default:
+        return t.statusAll;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final visibleOrders = _filteredOrders;
+    final List<String> filterLabels = [
+      t.statusAll,
+      t.statusPreparing,
+      t.statusSent,
+      t.statusDelivered,
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.lightest,
@@ -65,9 +87,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text(
-          'My Orders',
-          style: TextStyle(
+        title: Text(
+          t.myOrders,
+          style: const TextStyle(
             color: AppColors.darkest,
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -82,7 +104,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
-              itemCount: _filters.length,
+              itemCount: filterLabels.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final bool isSelected = _selectedFilterIndex == index;
@@ -111,7 +133,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ],
                     ),
                     child: Text(
-                      _filters[index],
+                      filterLabels[index],
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -128,10 +150,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
           // 2. قائمة بطاقات الطلبات
           Expanded(
             child: visibleOrders.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
-                      'No orders in this category',
-                      style: TextStyle(
+                      t.noOrdersInCategory,
+                      style: const TextStyle(
                         color: AppColors.dark,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -144,7 +166,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     itemCount: visibleOrders.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
-                      return _buildOrderCard(visibleOrders[index]);
+                      return _buildOrderCard(visibleOrders[index], t);
                     },
                   ),
           ),
@@ -153,12 +175,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  Widget _buildOrderCard(Map<String, dynamic> order) {
+  Widget _buildOrderCard(Map<String, dynamic> order, AppLocalizations t) {
     final List<Color> bookColors = order['bookColors'] as List<Color>;
+    final String statusKey = order['status'] as String;
 
     return PremiumCard(
       onTap: () {
-        // لاحقاً: الانتقال إلى شاشة تفاصيل الطلب (Order Details)
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+            builder: (_) => OrderDetailsScreen(orderId: order['id'] as String),
+          ),
+        );
       },
       child: Column(
         children: [
@@ -199,12 +226,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   children: [
                     Icon(
                       order['statusIcon'] as IconData,
-                      size: order['status'] == 'Preparing' ? 8 : 13,
+                      size: statusKey == 'Preparing' ? 8 : 13,
                       color: order['statusColor'] as Color,
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      order['status'] as String,
+                      _localizedStatus(statusKey, t),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

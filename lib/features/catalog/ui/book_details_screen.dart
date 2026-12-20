@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -14,6 +15,8 @@ class _BookDetailsState extends State<BookDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
@@ -143,9 +146,9 @@ class _BookDetailsState extends State<BookDetails> {
                     ),
                   ],
                 ),
-                child: const Text(
-                  'Novels',
-                  style: TextStyle(
+                child: Text(
+                  t.catNovels,
+                  style: const TextStyle(
                     color: AppColors.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -157,42 +160,42 @@ class _BookDetailsState extends State<BookDetails> {
                 children: [
                   Expanded(
                     child: _buildInfoCard(
-                      title: 'Published year',
+                      title: t.publishedYear,
                       value: '1963',
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildInfoCard(
-                      title: 'Available',
-                      value: '4 copies',
+                      title: t.available,
+                      value: t.copiesCount(4),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildInfoCard(
-                      title: 'Rental price',
+                      title: t.rentalPrice,
                       value: '2,000 SYP',
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              const SizedBox(
+              SizedBox(
                 width: double.infinity,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'About Book',
-                      style: TextStyle(
+                      t.aboutBook,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.darkest,
                       ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
+                    const SizedBox(height: 6),
+                    const Text(
                       'A short novel about three Palestinian men seeking a better life, considered one of the most important works of modern Arabic literature.',
                       style: TextStyle(
                         fontSize: 13,
@@ -205,12 +208,12 @@ class _BookDetailsState extends State<BookDetails> {
               ),
               const SizedBox(height: 20),
               PremiumButton(
-                text: 'Add to Borrow Cart',
+                text: t.addToBorrowCart,
                 icon: Icons.shopping_bag_rounded,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Added to Borrow Cart'),
+                    SnackBar(
+                      content: Text(t.addedToBorrowCart),
                       backgroundColor: AppColors.dark,
                     ),
                   );

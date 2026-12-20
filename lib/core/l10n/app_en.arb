@@ -10,5 +10,210 @@
   "mobileNumber": "Mobile Number",
   "password": "Password",
   "loginError": "Incorrect mobile number or password, please check and try again",
-  "loginBtn": "Login"
+  "loginBtn": "Login",
+
+  "registerTitle": "Create Account",
+  "fullName": "Full Name",
+  "confirmPassword": "Confirm Password",
+  "defaultAddress": "Default Address",
+  "registerBtn": "Create Account",
+  "alreadyHaveAccount": "Already have an account? Login",
+
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navCart": "Cart",
+  "navOrders": "Orders",
+  "navProfile": "Profile",
+
+  "goodEvening": "Good evening",
+  "searchHint": "Search for a book, author, or category",
+  "dueSoon": "Due soon",
+  "returnPrefix": "Return:",
+  "days": "days",
+  "categories": "Categories",
+  "catAll": "All",
+  "catNovels": "Novels",
+  "catHistory": "History",
+  "catPhilosophy": "Philosophy",
+  "catScience": "Science",
+  "availableNow": "Available now",
+  "seeAll": "See all",
+  "availableCount": "{count} available",
+  "@availableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "filterAvailable": "Available",
+  "filterLatest": "Latest",
+  "filterPrice": "Price",
+  "publishedYear": "Published year",
+  "available": "Available",
+  "copiesCount": "{count} copies",
+  "@copiesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "rentalPrice": "Rental price",
+  "aboutBook": "About Book",
+  "addToBorrowCart": "Add to Borrow Cart",
+  "addedToBorrowCart": "Added to Borrow Cart",
+
+  "recentSearches": "Recent searches",
+  "books": "Books",
+  "resultsCount": "{count} results",
+  "@resultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "booksCount": "{count} books",
+  "@booksCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "borrowCart": "Borrow Cart",
+  "emptyCart": "Your borrow cart is empty",
+  "totalCopies": "Total copies",
+  "earliestReturnDate": "Earliest return date",
+  "total": "Total",
+  "proceedToCheckout": "Proceed to Checkout",
+  "returnDateForBook": "Return Date for \"{bookTitle}\"",
+  "@returnDateForBook": {
+    "placeholders": {
+      "bookTitle": { "type": "String" }
+    }
+  },
+  "duration1Week": "1 Week",
+  "duration2Weeks": "2 Weeks",
+  "duration3Weeks": "3 Weeks",
+  "duration1Month": "1 Month",
+  "maxBorrowNote": "You can select a return date up to 30 days",
+  "confirmDate": "Confirm Date: {date}",
+  "@confirmDate": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "checkout": "Checkout",
+  "deliveryLocation": "Delivery Location",
+  "change": "Change",
+  "detectedLocation": "Detected from your current location",
+  "paymentMethod": "Payment Method",
+  "cashOnDelivery": "Cash on Delivery",
+  "cashOnDeliverySub": "Pay when you receive the books",
+  "bankCard": "Bank Card",
+  "bankCardSub": "We only save the last 4 digits",
+  "cardholderName": "Cardholder Name",
+  "last4Digits": "Last 4 digits",
+  "eWallet": "E-Wallet",
+  "eWalletSub": "Pay using your wallet number",
+  "totalBooksLabel": "Total ({count} books)",
+  "@totalBooksLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "confirmOrder": "Confirm Order",
+  "orderSentSuccess": "Order Sent Successfully",
+  "orderSentSubtitle": "Your order is now being prepared, and we will send you a notification as soon as it leaves the library.",
+  "trackOrder": "Track Order",
+  "backToHome": "Back to Home",
+
+  "myOrders": "My Orders",
+  "statusAll": "All",
+  "statusPreparing": "Preparing",
+  "statusSent": "Sent",
+  "statusShipped": "Shipped",
+  "statusDelivered": "Delivered",
+  "noOrdersInCategory": "No orders in this category",
+  "orderStatus": "Order Status",
+  "payment": "Payment",
+  "unpaid": "Unpaid",
+  "orderTimeline": "Order Timeline",
+  "orderReceived": "Order Received",
+  "awaitingConfirmation": "Awaiting your confirmation",
+  "booksItemsCount": "Books - {count} items",
+  "@booksItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "returnBy": "Return by {date}",
+  "@returnBy": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "confirmReceipt": "Confirm Receipt",
+  "orderReceiptConfirmed": "Order receipt confirmed",
+
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "allNotificationsRead": "All notifications marked as read",
+  "today": "Today",
+  "yesterday": "Yesterday",
+
+  "profile": "Profile",
+  "activeBorrows": "Active Borrows",
+  "orders": "Orders",
+  "favorites": "Favorites",
+  "savedBooksCount": "{count} saved books",
+  "@savedBooksCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noFavoriteBooks": "No favorite books yet",
+  "borrowArchive": "Borrow Archive",
+  "borrowedBooksCount": "{count} borrowed books",
+  "@borrowedBooksCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tabActive": "Active",
+  "tabReturned": "Returned",
+  "tabOverdue": "Overdue",
+  "recentlyReturned": "Recently Returned",
+  "returned": "Returned",
+  "borrowAgain": "Borrow Again",
+  "late": "late",
+
+  "myStatistics": "My Statistics",
+  "period3Months": "3 Months",
+  "period6Months": "6 Months",
+  "period1Year": "1 Year",
+  "booksBorrowed": "Books Borrowed",
+  "ordersByStatus": "Orders by Status",
+  "favoriteGenre": "Favorite Genre: {genre}",
+  "@favoriteGenre": {
+    "placeholders": {
+      "genre": { "type": "String" }
+    }
+  },
+
+  "language": "Language",
+  "languageSheetNote": "Screen direction updates immediately, and notifications follow the same language.",
+  "done": "Done",
+  "editProfile": "Edit Profile",
+  "changePhoto": "Change Photo",
+  "loginIdCannotChange": "Login ID, cannot be changed",
+  "changePassword": "Change Password",
+  "saveChanges": "Save Changes",
+  "profileUpdated": "Profile updated successfully",
+  "logOut": "Log Out",
+    "noInternetTitle": "No Internet Connection",
+  "noInternetSubtitle": "Please check your network connection and try again.",
+  "serverErrorTitle": "Something Went Wrong",
+  "serverErrorSubtitle": "Unable to load data right now. Please try again.",
+  "emptyBooksTitle": "No Books Found",
+  "emptyBooksSubtitle": "There are no books to display here yet.",
+  "retry": "Retry"
+
 }
