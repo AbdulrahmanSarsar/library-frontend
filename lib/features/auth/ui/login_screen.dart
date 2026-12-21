@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/network/endpoints.dart';
+import '../../../core/router/main_layout.dart';
+
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
@@ -15,8 +20,31 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   bool _isPasswordVisible = false;
-  final bool _hasError = true;
-  //  Set to false by default, changes to true on login error
+  bool _hasError = false;
+  bool _busy = false;
+
+  Future<void> _login() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _hasError = false;
+    });
+    try {
+      await LibraryApi.shared.authenticate(Endpoints.login, {
+        'phone': _phoneController.text.trim(),
+        'password': _passwordController.text,
+      }, Localizations.localeOf(context).languageCode);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const MainLayout()),
+        (_) => false,
+      );
+    } on Exception {
+      if (mounted) setState(() => _hasError = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -235,9 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // 7. Gradient login button
               PremiumButton(
                 text: AppLocalizations.of(context)!.loginBtn,
-                onTap: () {
-                  // Login logic here
-                },
+                onTap: _login,
               ),
             ],
           ),
