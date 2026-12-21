@@ -1,571 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:library_app/core/l10n/app_localizations.dart';
-import 'package:library_app/core/theme/app_colors.dart';
-import 'package:library_app/core/widgets/premium_button.dart';
-import 'package:library_app/core/widgets/premium_card.dart';
-import 'package:library_app/features/auth/ui/welcome_screen.dart';
-import 'package:library_app/features/profile/logic/locale_cubit.dart';
-import 'package:library_app/features/profile/ui/borrow_archive_screen.dart';
-import 'package:library_app/features/profile/ui/edit_profile_screen.dart';
-import 'package:library_app/features/profile/ui/favorites_screen.dart';
-import 'package:library_app/features/profile/ui/statistics_screen.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/list_cards_skeleton.dart';
+import '../../auth/ui/welcome_screen.dart';
+import '../../basket/data/library_cart.dart';
+import '../logic/locale_cubit.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
-
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String userName = 'Sara Al-Ahmad';
-  String phoneNumber = '0944 127 788';
-  String defaultAddress = 'Damascus - Mazzeh';
+  bool _busy = false;
+  Future<void> _logout() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (LibraryApi.shared.signedIn) {
+        await LibraryApi.shared.logout(apiLanguage(context));
+      }
+    } on ApiFailure catch (e) {
+      if (e.status != 401) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
+        }
+        return;
+      }
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              words(context, 'تعذّر تسجيل الخروج', 'Could not sign out'),
+            ),
+          ),
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    LibraryCart.shared.clear();
+    if (mounted) {
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const WelcomePageScreen()),
+        (_) => false,
+      );
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final currentLocale = context.watch<LocaleCubit>().state;
-    final selectedLanguage = currentLocale.languageCode == 'ar'
-        ? 'العربية'
-        : 'English';
-
-    return Scaffold(
-      backgroundColor: AppColors.lightest,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        centerTitle: false,
-        titleSpacing: 20,
-        title: Text(
-          t.profile,
-          style: const TextStyle(
-            color: AppColors.darkest,
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(words(context, 'حسابي', 'My account'))),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+      children: [
+        ApiContent<Map<String, dynamic>>(
+          load: LibraryApi.shared.me,
+          loading: const ListCardsSkeleton(itemCount: 1),
+          builder: (context, user, retry) => ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.person)),
+            title: Text(user['name']?.toString() ?? ''),
+            subtitle: Text(user['phone']?.toString() ?? ''),
           ),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 105),
-        child: Column(
-          children: [
-            _buildProfileHeaderCard(t),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    count: '3',
-                    label: t.activeBorrows,
-                    icon: Icons.menu_book_rounded,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    count: '7',
-                    label: t.orders,
-                    icon: Icons.description_rounded,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            _buildMenuCard(selectedLanguage, t),
-            const SizedBox(height: 16),
-            _buildLogoutButton(t),
-          ],
+        ListTile(
+          title: Text(words(context, 'English', 'العربية')),
+          leading: const Icon(Icons.language),
+          onTap: () => context.read<LocaleCubit>().toggleLanguage(),
         ),
-      ),
-    );
-  }
-
-  Widget _buildProfileHeaderCard(AppLocalizations t) {
-    final String initial = userName.trim().isNotEmpty
-        ? userName.trim().characters.first.toUpperCase()
-        : '?';
-
-    return PremiumCard(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.light,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: AppColors.darkest,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                height: 1.0,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  userName,
-                  style: const TextStyle(
-                    color: AppColors.darkest,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  phoneNumber,
-                  style: const TextStyle(color: Colors.black54, fontSize: 12.5),
-                ),
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () async {
-              final result = await Navigator.of(context, rootNavigator: true)
-                  .push(
-                    MaterialPageRoute(
-                      builder: (_) => EditProfileScreen(
-                        initialName: userName,
-                        phoneNumber: phoneNumber,
-                        initialAddress: defaultAddress,
-                      ),
-                    ),
-                  );
-              if (result != null && mounted) {
-                setState(() {
-                  userName = result['name'] ?? userName;
-                  defaultAddress = result['address'] ?? defaultAddress;
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(t.profileUpdated),
-                    backgroundColor: AppColors.dark,
-                  ),
-                );
-              }
-            },
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.lightest,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.edit_outlined,
-                size: 18,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard({
-    required String count,
-    required String label,
-    required IconData icon,
-  }) {
-    return PremiumCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      radius: 22,
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.lightest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  count,
-                  style: const TextStyle(
-                    color: AppColors.darkest,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.black54, fontSize: 11.5),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMenuCard(String selectedLanguage, AppLocalizations t) {
-    return PremiumCard(
-      padding: EdgeInsets.zero,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          children: [
-            _buildMenuTile(
-              title: t.favorites,
-              subtitle: t.booksCount(4),
-              icon: Icons.favorite_rounded,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const FavoritesScreen()),
-                );
-              },
-            ),
-            const Divider(
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-              color: AppColors.lightest,
-            ),
-            _buildMenuTile(
-              title: t.borrowArchive,
-              subtitle: t.borrowedBooksCount(12),
-              icon: Icons.inventory_2_rounded,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const BorrowArchiveScreen(),
-                  ),
-                );
-              },
-            ),
-            const Divider(
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-              color: AppColors.lightest,
-            ),
-            _buildMenuTile(
-              title: t.myStatistics,
-              subtitle: t.period6Months,
-              icon: Icons.bar_chart_rounded,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const StatisticsScreen()),
-                );
-              },
-            ),
-            const Divider(
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-              color: AppColors.lightest,
-            ),
-            _buildMenuTile(
-              title: t.language,
-              subtitle: selectedLanguage,
-              icon: Icons.language_rounded,
-              onTap: () => _showLanguagePicker(selectedLanguage, t),
-            ),
-            const Divider(
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-              color: AppColors.lightest,
-            ),
-            _buildMenuTile(
-              title: t.defaultAddress,
-              subtitle: defaultAddress,
-              icon: Icons.location_on_rounded,
-              onTap: () async {
-                final result = await Navigator.of(context, rootNavigator: true)
-                    .push(
-                      MaterialPageRoute(
-                        builder: (_) => EditProfileScreen(
-                          initialName: userName,
-                          phoneNumber: phoneNumber,
-                          initialAddress: defaultAddress,
-                        ),
-                      ),
-                    );
-                if (result != null && mounted) {
-                  setState(() {
-                    userName = result['name'] ?? userName;
-                    defaultAddress = result['address'] ?? defaultAddress;
-                  });
-                }
-              },
-            ),
-          ],
+        OutlinedButton(
+          onPressed: _busy ? null : _logout,
+          child: Text(words(context, 'تسجيل الخروج', 'Sign out')),
         ),
-      ),
-    );
-  }
-
-  Widget _buildMenuTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.lightest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: Colors.black38,
-              size: 22,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogoutButton(AppLocalizations t) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: OutlinedButton.icon(
-        onPressed: () {
-          Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const WelcomePageScreen()),
-            (route) => false,
-          );
-        },
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.error.withValues(alpha: 0.08),
-          foregroundColor: AppColors.error,
-          side: BorderSide(color: AppColors.error.withValues(alpha: 0.25)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-        icon: const Icon(Icons.logout_rounded, size: 20),
-        label: Text(
-          t.logOut,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-        ),
-      ),
-    );
-  }
-
-  void _showLanguagePicker(String currentLanguage, AppLocalizations t) {
-    String tempSelected = currentLanguage;
-
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.light,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      t.language,
-                      style: const TextStyle(
-                        color: AppColors.darkest,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _buildLanguageOptionCard(
-                      badgeText: 'ع',
-                      title: 'العربية',
-                      subtitle: 'Right-to-left interface · RTL',
-                      isSelected: tempSelected == 'العربية',
-                      onTap: () =>
-                          setModalState(() => tempSelected = 'العربية'),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildLanguageOptionCard(
-                      badgeText: 'En',
-                      title: 'English',
-                      subtitle: 'Left-to-right interface · LTR',
-                      isSelected: tempSelected == 'English',
-                      onTap: () =>
-                          setModalState(() => tempSelected = 'English'),
-                    ),
-                    const SizedBox(height: 14),
-                    Center(
-                      child: Text(
-                        t.languageSheetNote,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 11.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    PremiumButton(
-                      text: t.done,
-                      onTap: () {
-                        if (tempSelected != currentLanguage) {
-                          context.read<LocaleCubit>().toggleLanguage();
-                        }
-                        Navigator.pop(ctx);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildLanguageOptionCard({
-    required String badgeText,
-    required String title,
-    required String subtitle,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.lightest : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.light,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : AppColors.lightest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.darkest,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14.5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected)
-              const Icon(
-                Icons.check_rounded,
-                color: AppColors.primary,
-                size: 22,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }

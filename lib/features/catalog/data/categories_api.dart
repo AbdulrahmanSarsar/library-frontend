@@ -1,0 +1,103 @@
+import '../../../core/network/endpoints.dart';
+import '../../../core/network/library_api.dart';
+
+class LibraryCategory {
+  const LibraryCategory({required this.id, required this.name});
+  final int id;
+  final String name;
+
+  factory LibraryCategory.fromJson(Map<String, dynamic> row) =>
+      LibraryCategory(id: row['id'] as int, name: row['name'] as String);
+}
+
+class LibraryBook {
+  const LibraryBook({
+    required this.id,
+    required this.title,
+    required this.author,
+    required this.description,
+    required this.price,
+    required this.quantity,
+    required this.coverUrl,
+  });
+  final int id;
+  final String title;
+  final String author;
+  final String description;
+  final num price;
+  final int quantity;
+  final String? coverUrl;
+
+  factory LibraryBook.fromJson(Map<String, dynamic> row) => LibraryBook(
+    id: row['id'] as int,
+    title: row['title'] as String,
+    author: (row['author'] as Map<String, dynamic>?)?['name'] as String? ?? '',
+    description: row['description'] as String? ?? '',
+    price: row['price'] as num,
+    quantity: row['quantity'] as int,
+    coverUrl: row['cover_url'] as String?,
+  );
+}
+
+List<T> decodeRows<T>(Object? data, T Function(Map<String, dynamic>) decode) =>
+    (data as List<dynamic>)
+        .map((row) => decode(row as Map<String, dynamic>))
+        .toList();
+
+Future<List<LibraryCategory>> fetchCategories(String language) async =>
+    decodeRows(
+      (await LibraryApi.shared.request(
+        'GET',
+        Endpoints.categories,
+        language,
+      ))['data'],
+      LibraryCategory.fromJson,
+    );
+
+Future<({List<LibraryBook> books, int lastPage})> fetchBookPage(
+  String language, {
+  int? categoryId,
+  int page = 1,
+  bool availableOnly = true,
+}) async {
+  final payload = await LibraryApi.shared.request(
+    'GET',
+    categoryId == null ? Endpoints.books : Endpoints.categoryBooks(categoryId),
+    language,
+    query: {'page': '$page', 'available': availableOnly ? '1' : '0'},
+  );
+  return (
+    books: decodeRows(payload['data'], LibraryBook.fromJson),
+    lastPage: (payload['meta'] as Map<String, dynamic>)['last_page'] as int,
+  );
+}
+
+Future<List<LibraryBook>> fetchBooks(
+  String language, {
+  int? categoryId,
+}) async => (await fetchBookPage(language, categoryId: categoryId)).books;
+
+Future<LibraryBook> fetchBook(int id, String language) async =>
+    LibraryBook.fromJson(
+      (await LibraryApi.shared.request(
+            'GET',
+            Endpoints.book(id),
+            language,
+          ))['data']
+          as Map<String, dynamic>,
+    );
+
+Future<({List<LibraryCategory> categories, List<LibraryBook> books})>
+searchCatalog(String query, String language) async {
+  final response = await LibraryApi.shared.request(
+    'GET',
+    Endpoints.search,
+    language,
+    query: {'q': query},
+  );
+  final data = response['data'] as Map<String, dynamic>;
+  return (
+    categories: decodeRows(data['categories'], LibraryCategory.fromJson),
+    books: decodeRows(data['books'], LibraryBook.fromJson),
+  );
+}

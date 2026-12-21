@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/network/endpoints.dart';
+import '../../../core/widgets/api_content.dart';
+
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/router/main_layout.dart';
 import 'package:library_app/core/theme/app_colors.dart';
@@ -13,6 +18,41 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  bool _busy = false;
+  Future<void> _register() async {
+    if (_busy || formState.currentState?.validate() != true) return;
+    final language = apiLanguage(context);
+    setState(() => _busy = true);
+    try {
+      await LibraryApi.shared.authenticate(Endpoints.register, {
+        'name': usernameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'password': passwordController.text,
+        'password_confirmation': confirmPasswordController.text,
+        'locale': language,
+      }, language);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const MainLayout()),
+        (_) => false,
+      );
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is ApiFailure
+                  ? e.message
+                  : words(context, 'تعذّر إنشاء الحساب', 'Could not register'),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   final GlobalKey<FormState> formState = GlobalKey<FormState>();
@@ -189,19 +229,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 24),
 
                     // زر إنشاء الحساب
-                    PremiumButton(
-                      text: t.registerBtn,
-                      onTap: () {
-                        if (formState.currentState!.validate()) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const MainLayout(),
-                            ),
-                          );
-                        }
-                      },
-                    ),
+                    PremiumButton(text: t.registerBtn, onTap: _register),
                     const SizedBox(height: 12),
 
                     // الانتقال لتسجيل الدخول لمن لديه حساب

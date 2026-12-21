@@ -1,373 +1,107 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/core/l10n/app_localizations.dart';
-import 'package:library_app/core/theme/app_colors.dart';
-import 'package:library_app/core/widgets/premium_button.dart';
-import 'package:library_app/core/widgets/premium_card.dart';
 
-class OrderDetailsScreen extends StatelessWidget {
-  final String orderId;
+import '../../../core/network/library_api.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/list_cards_skeleton.dart';
+import '../data/orders_api.dart';
 
-  const OrderDetailsScreen({super.key, this.orderId = 'ORD-2026-0131'});
+class OrderDetailsScreen extends StatefulWidget {
+  const OrderDetailsScreen({super.key, this.orderId});
+  final int? orderId;
+  @override
+  State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
+}
+
+class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
+  bool _confirming = false;
+  Future<void> _confirm(VoidCallback reload) async {
+    if (_confirming) return;
+    setState(() => _confirming = true);
+    try {
+      await OrdersApi(LibraryApi.shared)
+          .confirm(widget.orderId!, apiLanguage(context));
+      if (mounted) reload();
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is ApiFailure
+                  ? e.message
+                  : words(
+                      context,
+                      'تعذّر تأكيد الاستلام',
+                      'Could not confirm receipt',
+                    ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _confirming = false);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
-    return Scaffold(
-      backgroundColor: AppColors.lightest,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(6.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.darkest.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: AppColors.darkest,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(words(context, 'تفاصيل الطلب', 'Order details')),
+    ),
+    body: widget.orderId == null
+        ? Center(
+            child: Text(
+              words(
+                context,
+                'افتح الطلب من طلباتي.',
+                'Open the order from My Orders.',
               ),
-              onPressed: () => Navigator.pop(context),
             ),
-          ),
-        ),
-        title: Text(
-          orderId,
-          style: const TextStyle(
-            color: AppColors.darkest,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          children: [
-            _buildStatusCard(t),
-            const SizedBox(height: 14),
-            _buildTimelineCard(t),
-            const SizedBox(height: 14),
-            _buildBooksCard(t),
-            const SizedBox(height: 22),
-            PremiumButton(
-              text: t.confirmReceipt,
-              icon: Icons.check_rounded,
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(t.orderReceiptConfirmed),
-                    backgroundColor: AppColors.dark,
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusCard(AppLocalizations t) {
-    return PremiumCard(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          )
+        : ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.orderStatus,
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                  const SizedBox(height: 3),
-                  const Text(
-                    'Sent today at 12:30 PM',
-                    style: TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.sentBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              ApiContent<OrderJson>(
+                key: ValueKey(widget.orderId),
+                load: (language) =>
+                    OrdersApi(LibraryApi.shared)
+                        .details(widget.orderId!, language),
+                loading: const ListCardsSkeleton(),
+                builder: (context, order, reload) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.send_rounded,
-                      size: 13,
-                      color: AppColors.sent,
-                    ),
-                    const SizedBox(width: 5),
                     Text(
-                      t.statusShipped,
-                      style: const TextStyle(
-                        color: AppColors.sent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      order['code'].toString(),
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
+                    Text((order['status'] as OrderJson)['label'].toString()),
+                    Text(
+                      (order['payment_status'] as OrderJson)['label']
+                          .toString(),
+                    ),
+                    Text('${order['total_price']} SYP'),
+                    for (final row
+                        in (order['items'] as List<dynamic>? ?? [])
+                            .cast<OrderJson>())
+                      ListTile(
+                        title: Text(
+                          (row['book'] as OrderJson?)?['title']?.toString() ??
+                              words(context, 'كتاب', 'Book'),
+                        ),
+                        subtitle: Text(
+                          '${row['quantity']} × ${row['unit_price']} SYP • ${row['return_date'] ?? ''}',
+                        ),
+                      ),
+                    if (order['can_confirm_receipt'] == true)
+                      FilledButton(
+                        onPressed: _confirming ? null : () => _confirm(reload),
+                        child: Text(
+                          words(context, 'تأكيد الاستلام', 'Confirm receipt'),
+                        ),
+                      ),
                   ],
                 ),
               ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(color: AppColors.lightest, thickness: 1.5),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.payment,
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    t.cashOnDelivery,
-                    style: const TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_rounded,
-                      size: 13,
-                      color: AppColors.error,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      t.unpaid,
-                      style: const TextStyle(
-                        color: AppColors.error,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTimelineCard(AppLocalizations t) {
-    final steps = [
-      (t.orderReceived, 'Dec 3 - 4:15 PM', true, true),
-      (t.statusPreparing, 'Dec 3 - 6:00 PM', true, true),
-      (t.statusShipped, 'Today - 12:30 PM', true, false),
-      (t.statusDelivered, t.awaitingConfirmation, false, false),
-    ];
-
-    return PremiumCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            t.orderTimeline,
-            style: const TextStyle(
-              color: AppColors.darkest,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: 14),
-          ...List.generate(steps.length, (index) {
-            final step = steps[index];
-            final isLast = index == steps.length - 1;
-            final bool isActive = step.$3;
-            final bool isFilled = step.$4;
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
-                  children: [
-                    Container(
-                      width: 14,
-                      height: 14,
-                      margin: const EdgeInsets.only(top: 3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isFilled ? AppColors.primary : Colors.white,
-                        border: Border.all(
-                          color: isActive ? AppColors.primary : AppColors.light,
-                          width: isActive ? 2.5 : 1.5,
-                        ),
-                      ),
-                    ),
-                    if (!isLast)
-                      Container(
-                        width: 2,
-                        height: 30,
-                        color: isFilled
-                            ? AppColors.primary.withValues(alpha: 0.45)
-                            : AppColors.lightest,
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          step.$1,
-                          style: TextStyle(
-                            color: isActive
-                                ? AppColors.darkest
-                                : Colors.black45,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          step.$2,
-                          style: const TextStyle(
-                            color: Colors.black54,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBooksCard(AppLocalizations t) {
-    final orderBooks = [
-      (
-        'Season of Migration to the North',
-        t.returnBy('Dec 18'),
-        AppColors.dark,
-      ),
-      ("Sophie's World", t.returnBy('Dec 24'), AppColors.mid),
-    ];
-
-    return PremiumCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            t.booksItemsCount(orderBooks.length),
-            style: const TextStyle(
-              color: AppColors.darkest,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...orderBooks.map((book) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.lightest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: book.$3,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          book.$1,
-                          style: const TextStyle(
-                            color: AppColors.darkest,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          book.$2,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
+  );
 }
