@@ -11,8 +11,8 @@ class OrderSuccessScreen extends StatelessWidget {
 
   const OrderSuccessScreen({
     super.key,
-    this.orderId = 'ORD-2026-0142',
-    this.earliestReturnDate = 'Dec 20',
+    required this.orderId,
+    required this.earliestReturnDate,
   });
 
   @override
@@ -86,14 +86,19 @@ class OrderSuccessScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          orderId,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.darkest,
+                        Flexible(
+                          child: Text(
+                            orderId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.darkest,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,

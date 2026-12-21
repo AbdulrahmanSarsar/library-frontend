@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
-
-import '../../../core/widgets/api_content.dart';
-import '../../../core/widgets/app_state_view.dart';
-import '../../search/ui/search_screen.dart';
-
+import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/catalog/ui/book_details_screen.dart';
 import 'package:library_app/features/catalog/ui/category_books_screen.dart';
 import 'package:library_app/features/catalog/ui/widget/book_card.dart';
-import 'package:library_app/core/widgets/shimmer_skeletons.dart';
-import 'package:library_app/features/catalog/data/categories_api.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/shimmer_skeletons.dart';
+import '../../catalog/data/categories_api.dart';
+import '../../orders/data/orders_api.dart';
+import '../../search/ui/search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,18 +23,45 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController searchController = TextEditingController();
-  late Future<List<LibraryCategory>> _categoriesFuture;
-  String? _categoriesLanguage;
   int? _selectedCategoryId;
+  String? _language;
+  late Future<Map<String, dynamic>> _profileFuture;
+  late Future<({String title, DateTime date})?> _returnFuture;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final languageCode = Localizations.localeOf(context).languageCode;
-    if (_categoriesLanguage != languageCode) {
-      _categoriesLanguage = languageCode;
-      _categoriesFuture = fetchCategories(languageCode);
+    final language = apiLanguage(context);
+    if (_language != language) {
+      _language = language;
+      _profileFuture = LibraryApi.shared.me(language);
+      _returnFuture = _nextReturn(language);
     }
+  }
+
+  Future<({String title, DateTime date})?> _nextReturn(String language) async {
+    final api = OrdersApi(LibraryApi.shared);
+    ({String title, DateTime date})? nearest;
+    int page = 1;
+    int lastPage;
+    do {
+      final response = await api.list(language, page++);
+      lastPage = response.lastPage;
+      for (final order in response.orders) {
+        if ((order['status'] as Map?)?['value'] != 'received') continue;
+        for (final item in (order['items'] as List<dynamic>? ?? [])) {
+          if (item is! Map || item['returned_at'] != null) continue;
+          final date = DateTime.tryParse(item['return_date']?.toString() ?? '');
+          final title = (item['book'] as Map?)?['title'] as String?;
+          if (date != null &&
+              title != null &&
+              (nearest == null || date.isBefore(nearest.date))) {
+            nearest = (title: title, date: date);
+          }
+        }
+      }
+    } while (page <= lastPage);
+    return nearest;
   }
 
   @override
@@ -54,57 +83,20 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 22,
-                        backgroundColor: AppColors.light,
-                        child: Text(
-                          '•',
-                          style: TextStyle(
-                            color: AppColors.darkest,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            t.goodEvening,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          Text(
-                            words(context, 'مكتبتك', 'Your library'),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.darkest,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+              // 1. الشريط العلوي
+              FutureBuilder<Map<String, dynamic>>(
+                future: _profileFuture,
+                builder: (context, snapshot) =>
+                    _greeting(context, snapshot.data?['name'] as String?),
               ),
               const SizedBox(height: 16),
 
+              // 2. شريط البحث
               TextField(
                 controller: searchController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (query) => Navigator.push(
-                  context,
+                onSubmitted: (value) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => SearchScreen(initialQuery: query),
+                    builder: (_) => SearchScreen(initialQuery: value),
                   ),
                 ),
                 decoration: InputDecoration(
@@ -124,6 +116,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
+              // 3. بطاقة تذكير الإرجاع
+              FutureBuilder<({String title, DateTime date})?>(
+                future: _returnFuture,
+                builder: (context, snapshot) =>
+                    _returnCard(context, snapshot.data),
+              ),
+              const SizedBox(height: 18),
+
+              // 4. التصنيفات
               Text(
                 t.categories,
                 style: const TextStyle(
@@ -133,69 +134,67 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              FutureBuilder<List<LibraryCategory>>(
-                future: _categoriesFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return ShimmerEffect(
-                      child: SizedBox(
-                        height: 44,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: 4,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (_, __) => const Center(
-                            child: SkeletonBox(
-                              height: 36,
-                              width: 68,
-                              radius: 25,
-                            ),
-                          ),
+              ApiContent<List<LibraryCategory>>(
+                load: fetchCategories,
+                loading: const ShimmerEffect(
+                  child: SizedBox(
+                    height: 38,
+                    child: Row(
+                      children: [
+                        SkeletonBox(width: 68, height: 36, radius: 25),
+                        SizedBox(width: 8),
+                        SkeletonBox(width: 74, height: 36, radius: 25),
+                      ],
+                    ),
+                  ),
+                ),
+                builder: (context, categories, retry) => SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: categories.length + 1,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final category = index == 0
+                          ? null
+                          : categories[index - 1];
+                      final isSelected = _selectedCategoryId == category?.id;
+                      return ChoiceChip(
+                        label: Text(category?.name ?? t.catAll),
+                        selected: isSelected,
+                        selectedColor: AppColors.dark,
+                        backgroundColor: Colors.white,
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : AppColors.darkest,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
-                      ),
-                    );
-                  } else if (snapshot.hasError) {
-                    return TextButton(
-                      onPressed: () => setState(() {
-                        _categoriesFuture = fetchCategories(
-                          _categoriesLanguage!,
-                        );
-                      }),
-                      child: Text(t.retry),
-                    );
-                  } else {
-                    final categories =
-                        snapshot.data ?? const <LibraryCategory>[];
-
-                    return SizedBox(
-                      height: 44,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final category = index == 0
-                              ? null
-                              : categories[index - 1];
-
-                          return ChoiceChip(
-                            label: Text(category?.name ?? t.catAll),
-                            selected: _selectedCategoryId == category?.id,
-                            onSelected: (_) {
-                              setState(
-                                () => _selectedCategoryId = category?.id,
-                              );
-                            },
-                          );
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(40),
+                        ),
+                        onSelected: (_) {
+                          setState(() => _selectedCategoryId = category?.id);
+                          if (category != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ClassificationBooks(
+                                  categoryId: category.id,
+                                  categoryName: category.name,
+                                ),
+                              ),
+                            );
+                          }
                         },
-                      ),
-                    );
-                  }
-                },
+                      );
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 18),
 
+              // 5. قائمة الكتب الأفقية (Available now)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -236,12 +235,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     fetchBooks(language, categoryId: _selectedCategoryId),
                 loading: const ShimmerEffect(
                   child: SizedBox(
-                    height: 220,
+                    height: 270,
                     child: Row(
                       children: [
-                        SkeletonBox(width: 135, height: 210, radius: 20),
+                        SkeletonBox(width: 135, height: 200, radius: 20),
                         SizedBox(width: 12),
-                        SkeletonBox(width: 135, height: 210, radius: 20),
+                        SkeletonBox(width: 135, height: 200, radius: 20),
                       ],
                     ),
                   ),
@@ -252,6 +251,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 270,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
+                          padding: const EdgeInsets.only(top: 4, bottom: 24),
                           itemCount: books.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(width: 12),
@@ -262,17 +263,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               author: book.author,
                               price: '${book.price} SYP',
                               available: t.availableCount(book.quantity),
-                              width: 135,
-                              onTap: () =>
-                                  Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          BookDetails(bookId: book.id),
-                                    ),
+                              onTap: () {
+                                Navigator.of(context, rootNavigator: true).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        BookDetails(bookId: book.id),
                                   ),
+                                );
+                              },
+                              width: 135,
                             );
                           },
                         ),
@@ -281,6 +280,157 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _greeting(BuildContext context, String? name) {
+    final t = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.light,
+                child: Text(
+                  name?.trim().isNotEmpty == true
+                      ? name!.trim().characters.first
+                      : '•',
+                  style: const TextStyle(
+                    color: AppColors.darkest,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.goodEvening,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    Text(
+                      name ?? words(context, 'المكتبة', 'Library'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkest,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  words(
+                    context,
+                    'الإشعارات مو مربوطة حالياً.',
+                    'Notifications are not connected yet.',
+                  ),
+                ),
+              ),
+            ),
+            child: const SizedBox(
+              width: 46,
+              height: 46,
+              child: Icon(
+                Icons.notifications_outlined,
+                color: AppColors.darkest,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _returnCard(
+    BuildContext context,
+    ({String title, DateTime date})? entry,
+  ) {
+    final t = AppLocalizations.of(context)!;
+    return PremiumCard(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.dueSoon,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  entry?.title ??
+                      words(context, 'ما في موعد ظاهر', 'No return date shown'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkest,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  entry == null
+                      ? '—'
+                      : '${t.returnPrefix} ${MaterialLocalizations.of(context).formatMediumDate(entry.date)}',
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary, width: 3),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  entry == null
+                      ? '—'
+                      : '${entry.date.difference(DateUtils.dateOnly(DateTime.now())).inDays}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                Text(
+                  t.days,
+                  style: const TextStyle(fontSize: 10, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
