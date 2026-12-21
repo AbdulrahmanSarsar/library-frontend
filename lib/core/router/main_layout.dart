@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../features/basket/data/library_cart.dart';
+
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/apple_tab_bar.dart';
 import 'package:library_app/features/basket/ui/basket_screen.dart';
@@ -19,7 +22,6 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  final int _cartCount = 3;
   late int _currentNavIndex;
 
   @override
@@ -56,10 +58,16 @@ class _MainLayoutState extends State<MainLayout> {
           _buildTabNavigator(4, const ProfileScreen()),
         ],
       ),
-      bottomNavigationBar: AppleTabBar(
-        currentIndex: _currentNavIndex,
-        cartCount: _cartCount,
-        onTap: _onTabTap,
+      bottomNavigationBar: ListenableBuilder(
+        listenable: LibraryCart.shared,
+        builder: (_, _) => AppleTabBar(
+          currentIndex: _currentNavIndex,
+          cartCount: LibraryCart.shared.lines.fold(
+            0,
+            (total, line) => total + line.quantity,
+          ),
+          onTap: _onTabTap,
+        ),
       ),
     );
   }

@@ -2,12 +2,20 @@ import '../../../core/network/endpoints.dart';
 import '../../../core/network/library_api.dart';
 
 class LibraryCategory {
-  const LibraryCategory({required this.id, required this.name});
+  const LibraryCategory({
+    required this.id,
+    required this.name,
+    this.booksCount,
+  });
   final int id;
   final String name;
+  final int? booksCount;
 
-  factory LibraryCategory.fromJson(Map<String, dynamic> row) =>
-      LibraryCategory(id: row['id'] as int, name: row['name'] as String);
+  factory LibraryCategory.fromJson(Map<String, dynamic> row) => LibraryCategory(
+    id: row['id'] as int,
+    name: row['name'] as String,
+    booksCount: row['books_count'] as int?,
+  );
 }
 
 class LibraryBook {
@@ -19,6 +27,8 @@ class LibraryBook {
     required this.price,
     required this.quantity,
     required this.coverUrl,
+    this.categoryName,
+    this.publishYear,
   });
   final int id;
   final String title;
@@ -27,6 +37,8 @@ class LibraryBook {
   final num price;
   final int quantity;
   final String? coverUrl;
+  final String? categoryName;
+  final int? publishYear;
 
   factory LibraryBook.fromJson(Map<String, dynamic> row) => LibraryBook(
     id: row['id'] as int,
@@ -36,6 +48,9 @@ class LibraryBook {
     price: row['price'] as num,
     quantity: row['quantity'] as int,
     coverUrl: row['cover_url'] as String?,
+    categoryName:
+        (row['category'] as Map<String, dynamic>?)?['name'] as String?,
+    publishYear: int.tryParse(row['publish_year'].toString()),
   );
 }
 
@@ -59,12 +74,17 @@ Future<({List<LibraryBook> books, int lastPage})> fetchBookPage(
   int? categoryId,
   int page = 1,
   bool availableOnly = true,
+  String? sort,
 }) async {
   final payload = await LibraryApi.shared.request(
     'GET',
     categoryId == null ? Endpoints.books : Endpoints.categoryBooks(categoryId),
     language,
-    query: {'page': '$page', 'available': availableOnly ? '1' : '0'},
+    query: {
+      'page': '$page',
+      'available': availableOnly ? '1' : '0',
+      if (sort != null) 'sort': sort,
+    },
   );
   return (
     books: decodeRows(payload['data'], LibraryBook.fromJson),
