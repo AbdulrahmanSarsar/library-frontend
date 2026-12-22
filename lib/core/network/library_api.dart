@@ -63,6 +63,12 @@ class LibraryApi {
         (expectedStatus != null && response.statusCode != expectedStatus) ||
         decoded['success'] != true) {
       if (authenticated && response.statusCode == 401) _token = null;
+      final message = decoded['message'] as String?;
+      if (decoded['code'] == 'insufficient_stock' &&
+          message != null &&
+          message.isNotEmpty) {
+        throw ApiFailure(response.statusCode, message);
+      }
       final errors = decoded['errors'];
       final first = errors is Map && errors.isNotEmpty
           ? errors.values.first
@@ -71,7 +77,7 @@ class LibraryApi {
         response.statusCode,
         first is List && first.isNotEmpty
             ? first.first.toString()
-            : (decoded['message'] as String?) ?? 'Request failed',
+            : message ?? 'Request failed',
       );
     }
     return decoded;

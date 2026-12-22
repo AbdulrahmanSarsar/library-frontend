@@ -214,8 +214,10 @@ class _SearchScreenState extends State<SearchScreen> {
                                         rootNavigator: true,
                                       ).push(
                                         MaterialPageRoute(
-                                          builder: (_) =>
-                                              BookDetails(bookId: books[i].id),
+                                          builder: (_) => BookDetails(
+                                            bookId: books[i].id,
+                                            catalogAuthor: books[i].author,
+                                          ),
                                         ),
                                       );
                                     },

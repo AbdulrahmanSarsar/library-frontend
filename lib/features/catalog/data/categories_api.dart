@@ -40,10 +40,15 @@ class LibraryBook {
   final String? categoryName;
   final int? publishYear;
 
+  static String _readAuthor(Object? value) {
+    final name = value is Map ? value['name'] : value;
+    return name is String ? name.trim() : '';
+  }
+
   factory LibraryBook.fromJson(Map<String, dynamic> row) => LibraryBook(
     id: row['id'] as int,
     title: row['title'] as String,
-    author: (row['author'] as Map<String, dynamic>?)?['name'] as String? ?? '',
+    author: _readAuthor(row['author']),
     description: row['description'] as String? ?? '',
     price: row['price'] as num,
     quantity: row['quantity'] as int,

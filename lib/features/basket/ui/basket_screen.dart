@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/library_cart.dart';
+import 'cart_feedback.dart';
 
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
@@ -357,7 +358,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 _buildQtyButton(
                   icon: Icons.add_rounded,
-                  onTap: () => _cart.add(item.book),
+                  onTap: () => addBookWithFeedback(context, item.book),
                 ),
               ],
             ),
