@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
 
 import '../../../core/network/library_api.dart';
 import '../../../core/widgets/api_content.dart';
@@ -404,6 +405,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               words(context, 'كتاب', 'Book'),
           t.returnBy(row['return_date']?.toString() ?? '—'),
           AppColors.dark,
+          (row['book'] as OrderJson?)?['id'] as int?,
+          (row['book'] as OrderJson?)?['cover_url'] as String?,
         ),
     ];
 
@@ -437,10 +440,16 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       color: book.$3,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      color: Colors.white,
-                      size: 18,
+                    clipBehavior: Clip.antiAlias,
+                    child: CatalogBookCover(
+                      bookId: book.$4,
+                      title: book.$1,
+                      coverUrl: book.$5,
+                      placeholder: const Icon(
+                        Icons.menu_book_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

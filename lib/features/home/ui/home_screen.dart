@@ -260,6 +260,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             final book = books[index];
                             return BookCard(
                               title: book.title,
+                              bookId: book.id,
+                              coverUrl: book.coverUrl,
                               author: book.author,
                               price: '${book.price} SYP',
                               available: t.availableCount(book.quantity),

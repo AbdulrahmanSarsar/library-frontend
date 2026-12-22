@@ -8,6 +8,7 @@ import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/features/catalog/data/categories_api.dart';
 import 'package:library_app/features/basket/ui/cart_feedback.dart';
 
+import 'widget/catalog_book_cover.dart';
 import 'widget/widgets/book_details_skeleton.dart';
 
 class BookDetails extends StatefulWidget {
@@ -133,15 +134,14 @@ class _BookDetailsState extends State<BookDetails> {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(20),
-                        child: book.coverUrl == null || book.coverUrl!.isEmpty
-                            ? _coverPlaceholder()
-                            : Image.network(
-                                book.coverUrl!,
-                                width: 240,
-                                height: 300,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => _coverPlaceholder(),
-                              ),
+                        child: CatalogBookCover(
+                          bookId: book.id,
+                          title: book.title,
+                          coverUrl: book.coverUrl,
+                          width: 240,
+                          height: 300,
+                          placeholder: _coverPlaceholder(),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Column(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 
+import 'catalog_book_cover.dart';
+
 class BookCard extends StatelessWidget {
   const BookCard({
     super.key,
@@ -11,6 +13,8 @@ class BookCard extends StatelessWidget {
     required this.onTap,
     required this.width,
     this.available,
+    this.bookId,
+    this.coverUrl,
   });
   final String title;
   final String author;
@@ -18,6 +22,8 @@ class BookCard extends StatelessWidget {
   final VoidCallback onTap;
   final double width;
   final String? available;
+  final int? bookId;
+  final String? coverUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +37,7 @@ class BookCard extends StatelessWidget {
           Expanded(
             child: Container(
               width: double.infinity,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(10),
+              clipBehavior: Clip.antiAlias,
               decoration: ShapeDecoration(
                 gradient: const LinearGradient(
                   begin: Alignment.topRight,
@@ -44,12 +49,24 @@ class BookCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                 ),
               ),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+              child: CatalogBookCover(
+                bookId: bookId,
+                title: title,
+                coverUrl: coverUrl,
+                width: double.infinity,
+                height: double.infinity,
+                placeholder: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

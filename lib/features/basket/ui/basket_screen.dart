@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
 
 import '../data/library_cart.dart';
 import 'cart_feedback.dart';
@@ -228,21 +229,16 @@ class _CartScreenState extends State<CartScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             clipBehavior: Clip.antiAlias,
-            child: item.book.coverUrl?.isNotEmpty == true
-                ? Image.network(
-                    item.book.coverUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.menu_book_rounded,
-                      color: Colors.white,
-                      size: 26,
-                    ),
-                  )
-                : const Icon(
-                    Icons.menu_book_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
+            child: CatalogBookCover(
+              bookId: item.book.id,
+              title: item.book.title,
+              coverUrl: item.book.coverUrl,
+              placeholder: const Icon(
+                Icons.menu_book_rounded,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
 
