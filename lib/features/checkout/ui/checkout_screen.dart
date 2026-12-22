@@ -11,16 +11,20 @@ import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/checkout/ui/order_success_screen.dart';
 
+import 'delivery_location_picker.dart';
+
 class CheckoutScreen extends StatefulWidget {
   final int totalBooks;
   final num totalPrice;
   final Map<int, String> dates;
+  final Widget Function(DeliveryLocation?)? locationPickerBuilder;
 
   const CheckoutScreen({
     super.key,
     required this.totalBooks,
     required this.totalPrice,
     required this.dates,
+    this.locationPickerBuilder,
   });
 
   @override
@@ -28,9 +32,6 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final _address = TextEditingController();
-  final _latitude = TextEditingController();
-  final _longitude = TextEditingController();
   String _deliveryAddress = '';
   double? _lat;
   double? _lng;
@@ -77,7 +78,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _lng = lng;
       });
     } on Exception {
-      // The original Change button remains available for manual entry.
+      // The original Change button remains available to choose a map point.
     }
   }
 
@@ -86,84 +87,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _editAddress() async {
-    _address.text = _deliveryAddress;
-    _latitude.text = _lat?.toString() ?? '';
-    _longitude.text = _lng?.toString() ?? '';
+    if (_sending || _editingAddress) return;
     _editingAddress = true;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(words(context, 'موقع التسليم', 'Delivery location')),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _address,
-                maxLength: 255,
-                decoration: InputDecoration(
-                  labelText: words(context, 'العنوان', 'Address'),
-                ),
-              ),
-              TextField(
-                controller: _latitude,
-                keyboardType: const TextInputType.numberWithOptions(
-                  signed: true,
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: words(context, 'خط العرض', 'Latitude'),
-                ),
-              ),
-              TextField(
-                controller: _longitude,
-                keyboardType: const TextInputType.numberWithOptions(
-                  signed: true,
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: words(context, 'خط الطول', 'Longitude'),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(words(context, 'إلغاء', 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(words(context, 'حفظ', 'Save')),
-          ),
-        ],
+    final previous = _lat == null || _lng == null
+        ? null
+        : DeliveryLocation(
+            address: _deliveryAddress,
+            latitude: _lat!,
+            longitude: _lng!,
+          );
+    final selected = await Navigator.of(context).push<DeliveryLocation>(
+      MaterialPageRoute(
+        builder: (_) =>
+            widget.locationPickerBuilder?.call(previous) ??
+            DeliveryLocationPicker(initialLocation: previous),
       ),
     );
     _editingAddress = false;
-    if (!mounted || saved != true) return;
-    final lat = double.tryParse(_latitude.text.trim());
-    final lng = double.tryParse(_longitude.text.trim());
-    if (_address.text.trim().isEmpty ||
-        lat == null ||
-        !lat.isFinite ||
-        lat.abs() > 90 ||
-        lng == null ||
-        !lng.isFinite ||
-        lng.abs() > 180) {
-      _message(
-        words(
-          context,
-          'أدخل العنوان والإحداثيات بشكل صحيح.',
-          'Enter a valid address and coordinates.',
-        ),
-      );
-      return;
-    }
+    if (!mounted || selected == null) return;
     setState(() {
-      _deliveryAddress = _address.text.trim();
-      _lat = lat;
-      _lng = lng;
+      _deliveryAddress = selected.address;
+      _lat = selected.latitude;
+      _lng = selected.longitude;
     });
   }
 
@@ -242,14 +187,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     } finally {
       if (mounted) setState(() => _sending = false);
     }
-  }
-
-  @override
-  void dispose() {
-    _address.dispose();
-    _latitude.dispose();
-    _longitude.dispose();
-    super.dispose();
   }
 
   @override
@@ -336,32 +273,37 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: Column(
                   children: [
                     // معاينة الخريطة المصغرة
-                    Container(
-                      height: 110,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: AppColors.mapBackground,
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // خطوط تزيينية تحاكي الخريطة
-                          Positioned.fill(
-                            child: CustomPaint(painter: _MapGridPainter()),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
+                    GestureDetector(
+                      onTap: _sending ? null : _editAddress,
+                      child: Container(
+                        height: 110,
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: AppColors.mapBackground,
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // خطوط تزيينية تحاكي الخريطة
+                            Positioned.fill(
+                              child: CustomPaint(painter: _MapGridPainter()),
                             ),
-                            child: const Icon(
-                              Icons.location_on_rounded,
-                              color: AppColors.primary,
-                              size: 32,
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.15,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.location_on_rounded,
+                                color: AppColors.primary,
+                                size: 32,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     Padding(
@@ -404,13 +346,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   _deliveryAddress.isEmpty
                                       ? words(
                                           context,
-                                          'العنوان والإحداثيات مطلوبة',
-                                          'Address and coordinates required',
+                                          'اختَر موقع التسليم على الخريطة',
+                                          'Choose a delivery point on the map',
                                         )
                                       : words(
                                           context,
-                                          'عنوان التوصيل المُدخل',
-                                          'Entered delivery address',
+                                          'تم اختيار موقع التسليم على الخريطة',
+                                          'Delivery point selected on map',
                                         ),
                                   style: const TextStyle(
                                     fontSize: 11,
