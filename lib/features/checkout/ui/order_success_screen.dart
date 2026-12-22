@@ -1,3 +1,4 @@
+import 'package:library_app/core/widgets/api_content.dart';
 import 'package:flutter/material.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/router/main_layout.dart';
@@ -68,7 +69,11 @@ class OrderSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                t.orderSentSubtitle,
+                words(
+                  context,
+                  'طلبك قيد التحضير. تابع حالته من طلباتي.',
+                  'Your order is being prepared. Follow it in My Orders.',
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
