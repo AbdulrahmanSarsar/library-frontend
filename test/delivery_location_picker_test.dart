@@ -110,7 +110,10 @@ void main() {
         find.text('Choose a delivery point on the map first.'),
         findsOneWidget,
       );
-      await tester.pump(const Duration(seconds: 5));
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(DeliveryLocationPicker.mapKey));
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pump(const Duration(milliseconds: 800));
