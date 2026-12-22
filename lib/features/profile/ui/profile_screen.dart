@@ -587,7 +587,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 14),
                     Center(
                       child: Text(
-                        t.languageSheetNote,
+                        words(
+                          context,
+                          'بيتحدّث اتجاه العرض فوراً.',
+                          'Screen direction updates immediately.',
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.black54,
