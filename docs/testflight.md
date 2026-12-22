@@ -1,6 +1,6 @@
 # TestFlight distribution (university project)
 
-The **iOS TestFlight Upload** workflow is manual-only, on the original repository's main branch. Its default only compiles an unsigned iOS release. No certificates or keys are needed for that check.
+The **iOS TestFlight Upload** workflow is manual-only, on the original repository's main branch. Its default only compiles an unsigned iOS release. No certificates or keys are needed for that check. The standard macos-26 runner includes Xcode 26.6 and iOS 26.5 SDK at the time of writing, matching the current Apple Xcode 26/iOS 26 SDK minimum. The app's minimum deployment target remains iOS 15. The SDK floor changes to iOS 27 in April 2027; switch to the standard xcode-27 runner and retest before then.
 
 For the protected signed upload job, create a GitHub Actions environment called `testflight-internal`. Restrict deployment branches to main, configure required review if available, disallow admin bypass where possible, and protect main against unreviewed workflow changes. Put the following secrets in that environment, never in the source tree or logs:
 

@@ -23,7 +23,7 @@ jobs:
   verify-ios:
     name: Unsigned iOS compile
     if: github.repository == 'AbdulrahmanSarsar/library-frontend' && github.ref == 'refs/heads/main' && !inputs.upload_testflight
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -34,14 +34,20 @@ jobs:
           flutter-version: '3.47.9'
           channel: stable
           cache: false
-      - run: xcodebuild -version
+      - name: Check supported Xcode and iOS SDK
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $SDK"
+          [[ "${SDK%%.*}" -ge 26 ]]
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
 
   upload-testflight:
     name: Build signed IPA and upload to App Store Connect
     if: github.repository == 'AbdulrahmanSarsar/library-frontend' && github.ref == 'refs/heads/main' && inputs.upload_testflight
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 40
     environment: testflight-internal
     env:
@@ -62,6 +68,9 @@ jobs:
           set -euo pipefail
           [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid build number"; exit 1; }
           xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $SDK"
+          [[ "${SDK%%.*}" -ge 26 ]]
           flutter pub get
       - name: Install temporary signing certificate and App Store profile
         env:
