@@ -1,0 +1,208 @@
+name: iOS TestFlight Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: 'Upload a signed build to App Store Connect (TestFlight only; no release)'
+        type: boolean
+        default: false
+      build_number:
+        description: 'Positive iOS build number, higher than any previously uploaded build'
+        type: string
+        default: '2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  verify-ios:
+    name: Unsigned iOS compile
+    if: github.repository == 'AbdulrahmanSarsar/library-frontend' && github.ref == 'refs/heads/main' && !inputs.upload_testflight
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: false
+      - name: Check supported Xcode and iOS SDK
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $SDK"
+          [[ "${SDK%%.*}" -ge 26 ]]
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+
+  upload-testflight:
+    name: Build signed IPA and upload to App Store Connect
+    if: github.repository == 'AbdulrahmanSarsar/library-frontend' && github.ref == 'refs/heads/main' && inputs.upload_testflight
+    runs-on: macos-26
+    timeout-minutes: 40
+    environment: testflight-internal
+    env:
+      APP_BUNDLE_ID: tech.abdulrahmansarsar.library
+      APP_TEAM_ID: WZ645SD398
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: false
+      - name: Verify build number and Xcode
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid build number"; exit 1; }
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $SDK"
+          [[ "${SDK%%.*}" -ge 26 ]]
+          flutter pub get
+      - name: Install temporary signing certificate and App Store profile
+        env:
+          IOS_DIST_P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$IOS_DIST_P12_BASE64" && -n "$IOS_DIST_P12_PASSWORD" && -n "$IOS_PROFILE_BASE64" ]] || { echo "Missing signing secrets"; exit 1; }
+          CERT="$RUNNER_TEMP/library-distribution.p12"
+          PROFILE="$RUNNER_TEMP/library.mobileprovision"
+          KEYCHAIN="$RUNNER_TEMP/library-signing.keychain-db"
+          trap 'rm -f "$CERT" "$PROFILE" "$RUNNER_TEMP/library-profile.plist"' EXIT
+          printf '%s' "$IOS_DIST_P12_BASE64" | base64 -D -o "$CERT"
+          printf '%s' "$IOS_PROFILE_BASE64" | base64 -D -o "$PROFILE"
+          security cms -D -i "$PROFILE" > "$RUNNER_TEMP/library-profile.plist"
+          PROFILE_UUID="$(python3 - "$RUNNER_TEMP/library-profile.plist" "$APP_TEAM_ID" "$APP_BUNDLE_ID" <<'PY'
+          import datetime, plistlib, re, sys
+          with open(sys.argv[1], "rb") as f:
+              p = plistlib.load(f)
+          team, bundle = sys.argv[2:4]
+          entitlements = p.get("Entitlements", {})
+          expiration = p.get("ExpirationDate")
+          if expiration is None or expiration.replace(tzinfo=datetime.timezone.utc) <= datetime.datetime.now(datetime.timezone.utc):
+              sys.exit("Provisioning profile is expired")
+          if team not in p.get("TeamIdentifier", []) or entitlements.get("application-identifier") != f"{team}.{bundle}":
+              sys.exit("Provisioning profile does not match the expected team and bundle")
+          if entitlements.get("get-task-allow") is not False or "ProvisionedDevices" in p or p.get("ProvisionsAllDevices"):
+              sys.exit("Expected an App Store distribution profile")
+          uuid = p.get("UUID", "")
+          if not re.fullmatch(r"[0-9A-Fa-f-]{36}", uuid):
+              sys.exit("Invalid profile UUID")
+          print(uuid)
+          PY
+          )"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$CERT" -P "$IOS_DIST_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN"
+          security default-keychain -d user -s "$KEYCHAIN"
+          # Xcode versions differ in where manually installed profiles are read.
+          LEGACY="$HOME/Library/MobileDevice/Provisioning Profiles"
+          MODERN="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$LEGACY" "$MODERN"
+          cp "$PROFILE" "$LEGACY/$PROFILE_UUID.mobileprovision"
+          cp "$PROFILE" "$MODERN/$PROFILE_UUID.mobileprovision"
+          printf '%s\n' "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+
+      - name: Configure only the Runner target for manual distribution signing
+        run: |
+          set -euo pipefail
+          ruby <<'RUBY'
+          require 'xcodeproj'
+          project = Xcodeproj::Project.open('ios/Runner.xcodeproj')
+          runner = project.targets.find { |target| target.name == 'Runner' }
+          abort 'Runner target not found' unless runner
+          release = runner.build_configurations.find { |config| config.name == 'Release' }
+          abort 'Runner Release config not found' unless release
+          settings = release.build_settings
+          abort 'Unexpected bundle identifier' unless settings['PRODUCT_BUNDLE_IDENTIFIER'] == ENV.fetch('APP_BUNDLE_ID')
+          settings['DEVELOPMENT_TEAM'] = ENV.fetch('APP_TEAM_ID')
+          settings['CODE_SIGN_STYLE'] = 'Manual'
+          settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
+          settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('PROFILE_UUID')
+          project.save
+          RUBY
+          python3 - <<'PY'
+          import os, plistlib
+          data = {
+              "method": "app-store-connect",
+              "destination": "export",
+              "teamID": os.environ["APP_TEAM_ID"],
+              "signingStyle": "manual",
+              "signingCertificate": "Apple Distribution",
+              "provisioningProfiles": {
+                  os.environ["APP_BUNDLE_ID"]: os.environ["PROFILE_UUID"]
+              },
+              "manageAppVersionAndBuildNumber": False,
+              "uploadSymbols": True
+          }
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "LibraryExportOptions.plist"), "wb") as f:
+              plistlib.dump(data, f)
+          PY
+
+      - name: Build signed App Store IPA
+        run: |
+          set -euo pipefail
+          flutter build ipa --release --build-number "$BUILD_NUMBER" --export-options-plist="$RUNNER_TEMP/LibraryExportOptions.plist"
+          APP="build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app"
+          test -d "$APP"
+          codesign --verify --deep --strict "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "$APP_BUNDLE_ID"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "$BUILD_NUMBER"
+          set -- build/ios/ipa/*.ipa
+          [[ "$#" -eq 1 && -f "$1" ]] || { echo "Expected exactly one signed IPA"; exit 1; }
+
+      - name: Validate and upload IPA to App Store Connect
+        env:
+          ASC_API_PRIVATE_KEY: ${{ secrets.ASC_API_PRIVATE_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$ASC_API_PRIVATE_KEY" && "$ASC_API_KEY_ID" =~ ^[A-Za-z0-9]{10}$ && "$ASC_API_ISSUER_ID" =~ ^[0-9A-Fa-f-]{36}$ ]] || { echo "Missing or invalid App Store Connect team API key"; exit 1; }
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          chmod 700 "$KEY_DIR"
+          KEY_FILE="$KEY_DIR/AuthKey_$ASC_API_KEY_ID.p8"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$ASC_API_PRIVATE_KEY" > "$KEY_FILE"
+          openssl pkey -in "$KEY_FILE" -noout
+          set -- build/ios/ipa/*.ipa
+          [[ "$#" -eq 1 && -f "$1" ]] || { echo "Expected exactly one signed IPA"; exit 1; }
+          xcrun altool --validate-app --type ios -f "$1" --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_API_ISSUER_ID"
+          xcrun altool --upload-app --type ios -f "$1" --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_API_ISSUER_ID"
+          # Upload only: Beta Review, tester invitations, and App Store releases
+          # remain separate, explicit actions in App Store Connect.
+          echo 'Upload accepted; check App Store Connect build-processing status.'
+
+      - name: Remove temporary signing material and signed builds
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/library-signing.keychain-db" 2>/dev/null || true
+          if [[ -n "${PROFILE_UUID:-}" ]]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+            rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          fi
+          rm -f "$RUNNER_TEMP/library-distribution.p12" "$RUNNER_TEMP/library.mobileprovision" "$RUNNER_TEMP/library-profile.plist" "$RUNNER_TEMP/LibraryExportOptions.plist"
+          rm -rf build/ios/archive build/ios/ipa
