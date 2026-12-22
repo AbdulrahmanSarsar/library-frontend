@@ -197,8 +197,10 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                                   onTap: () => Navigator.push(
                                     context,
                                     MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          BookDetails(bookId: book.id),
+                                      builder: (_) => BookDetails(
+                                        bookId: book.id,
+                                        catalogAuthor: book.author,
+                                      ),
                                     ),
                                   ),
                                 );

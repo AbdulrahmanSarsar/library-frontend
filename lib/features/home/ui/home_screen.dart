@@ -266,8 +266,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               onTap: () {
                                 Navigator.of(context, rootNavigator: true).push(
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        BookDetails(bookId: book.id),
+                                    builder: (_) => BookDetails(
+                                      bookId: book.id,
+                                      catalogAuthor: book.author,
+                                    ),
                                   ),
                                 );
                               },

@@ -6,13 +6,23 @@ import 'package:library_app/core/widgets/premium_card.dart';
 
 import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/features/catalog/data/categories_api.dart';
-import 'package:library_app/features/basket/data/library_cart.dart';
+import 'package:library_app/features/basket/ui/cart_feedback.dart';
 
 import 'widget/widgets/book_details_skeleton.dart';
 
 class BookDetails extends StatefulWidget {
-  const BookDetails({super.key, this.bookId});
+  const BookDetails({
+    super.key,
+    this.bookId,
+    this.catalogAuthor,
+    this.loadBook = fetchBook,
+  });
   final int? bookId;
+  final String? catalogAuthor;
+  final Future<LibraryBook> Function(int, String) loadBook;
+
+  String _authorName(LibraryBook book) =>
+      book.author.isNotEmpty ? book.author : (catalogAuthor?.trim() ?? '');
   @override
   State<BookDetails> createState() => _BookDetailsState();
 }
@@ -107,7 +117,7 @@ class _BookDetailsState extends State<BookDetails> {
             )
           : ApiContent<LibraryBook>(
               key: ValueKey(widget.bookId),
-              load: (language) => fetchBook(widget.bookId!, language),
+              load: (language) => widget.loadBook(widget.bookId!, language),
               loading: const SingleChildScrollView(
                 child: BookDetailsSkeleton(),
               ),
@@ -147,7 +157,13 @@ class _BookDetailsState extends State<BookDetails> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            book.author.isEmpty ? '—' : book.author,
+                            widget._authorName(book).isEmpty
+                                ? words(
+                                    context,
+                                    'اسم المؤلف غير متاح',
+                                    'Author unavailable',
+                                  )
+                                : widget._authorName(book),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 15,
@@ -241,23 +257,11 @@ class _BookDetailsState extends State<BookDetails> {
                       PremiumButton(
                         text: t.addToBorrowCart,
                         icon: Icons.shopping_bag_rounded,
-                        onTap: () {
-                          final added = LibraryCart.shared.add(book);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                added
-                                    ? t.addedToBorrowCart
-                                    : words(
-                                        context,
-                                        'الكمية المطلوبة غير متاحة.',
-                                        'The requested quantity is unavailable.',
-                                      ),
-                              ),
-                              backgroundColor: AppColors.dark,
-                            ),
-                          );
-                        },
+                        onTap: () => addBookWithFeedback(
+                          context,
+                          book,
+                          showSuccess: true,
+                        ),
                       ),
                       const SizedBox(height: 16),
                     ],

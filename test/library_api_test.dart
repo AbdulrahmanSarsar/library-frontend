@@ -33,6 +33,54 @@ void main() {
     expect(categories.single.id, 1);
   });
 
+  test('preserves the author from the book details payload', () {
+    final row = <String, dynamic>{
+      'id': 10,
+      'title': 'رحلة بين الصفحات',
+      'quantity': 2,
+      'price': 100,
+      'author': {'id': 6, 'name': ' فريق المكتبة '},
+    };
+    expect(LibraryBook.fromJson(row).author, 'فريق المكتبة');
+    expect(
+      LibraryBook.fromJson({...row, 'author': 'اسم المؤلف'}).author,
+      'اسم المؤلف',
+    );
+    expect(LibraryBook.fromJson({...row, 'author': null}).author, isEmpty);
+  });
+
+  test('keeps the exact stock message from an order rejection', () async {
+    const message = 'الكمية المتوفرة من "رحلة بين الصفحات" هي 2 فقط.';
+    final api = LibraryApi(
+      baseUrl: 'https://library.test/api/v1',
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/login')) {
+          return reply({
+            'success': true,
+            'data': {'token': 'test-token'},
+          }, 200);
+        }
+        return reply({
+          'success': false,
+          'code': 'insufficient_stock',
+          'message': message,
+          'errors': {
+            'items': ['Generic validation message'],
+          },
+        }, 409);
+      }),
+    );
+    await api.authenticate('/auth/login', {}, 'ar');
+    await expectLater(
+      OrdersApi(api).place({}, 'ar'),
+      throwsA(
+        isA<ApiFailure>()
+            .having((error) => error.status, 'status', 409)
+            .having((error) => error.message, 'message', message),
+      ),
+    );
+  });
+
   test(
     'order success requires HTTP 201 and authenticated requests use Bearer',
     () async {
