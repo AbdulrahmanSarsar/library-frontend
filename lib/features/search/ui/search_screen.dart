@@ -36,7 +36,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final query = value.trim();
     setState(() {
       _term = query;
-      if (query.isNotEmpty) {
+      if (query.runes.length >= 2 && query.runes.length <= 255) {
         _recent.remove(query);
         _recent.insert(0, query);
         if (_recent.length > 5) _recent.removeLast();
@@ -53,6 +53,21 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final queryLength = _term.runes.length;
+    String? queryError;
+    if (_term.isNotEmpty && queryLength < 2) {
+      queryError = words(
+        context,
+        'اكتب حرفين على الأقل.',
+        'Enter at least two characters.',
+      );
+    } else if (queryLength > 255) {
+      queryError = words(
+        context,
+        'اكتب 255 حرفاً أو أقل.',
+        'Enter no more than 255 characters.',
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.lightest,
@@ -79,6 +94,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 onSubmitted: _search,
                 decoration: InputDecoration(
                   hintText: t.searchHint,
+                  errorText: queryError,
                   counterText: '',
                   fillColor: Colors.white,
                   filled: true,
@@ -103,7 +119,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              if (_term.isNotEmpty)
+              if (_term.isNotEmpty && queryError == null)
                 ApiContent<
                   ({List<LibraryCategory> categories, List<LibraryBook> books})
                 >(
