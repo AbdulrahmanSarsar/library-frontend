@@ -42,7 +42,9 @@ void main() {
         previousSelection = previous;
         return DeliveryLocationPicker(
           initialLocation: previous,
-          mapTileLayer: const SizedBox.shrink(),
+          mapTileLayer: const SizedBox.expand(
+            child: ColoredBox(color: Colors.white),
+          ),
           addressResolver: (point, language) async {
             lookedUp = point;
             expect(language, 'en');
@@ -96,7 +98,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           DeliveryLocationPicker(
-            mapTileLayer: const SizedBox.shrink(),
+            mapTileLayer: const SizedBox.expand(
+              child: ColoredBox(color: Colors.white),
+            ),
             addressResolver: (_, _) async => null,
           ),
         ),
@@ -128,7 +132,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           DeliveryLocationPicker(
-            mapTileLayer: const SizedBox.shrink(),
+            mapTileLayer: const SizedBox.expand(
+              child: ColoredBox(color: Colors.white),
+            ),
             addressResolver: (_, _) {
               final result = Completer<String?>();
               pending.add(result);

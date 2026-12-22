@@ -102,6 +102,9 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
 
   final _form = GlobalKey<FormState>();
   late final TextEditingController _address;
+  late final Widget _mapTiles;
+  final _resetTiles = StreamController<void>.broadcast();
+  bool _mapTileError = false;
   LatLng? _selectedPoint;
   Timer? _debounce;
   int _selection = 0;
@@ -115,6 +118,26 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
     super.initState();
     final initial = widget.initialLocation;
     _address = TextEditingController(text: initial?.address ?? '');
+    // Reuse the same tile provider while the pin/address state changes.
+    // NetworkTileProvider in flutter_map caches tiles using HTTP cache headers.
+    _mapTiles =
+        widget.mapTileLayer ??
+        TileLayer(
+          urlTemplate: _tileUrl,
+          userAgentPackageName: 'com.library.library_app',
+          maxNativeZoom: 19,
+          keepBuffer: 1,
+          panBuffer: 0,
+          reset: _resetTiles.stream,
+          evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
+          errorTileCallback: (_, _, _) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && !_mapTileError) {
+                setState(() => _mapTileError = true);
+              }
+            });
+          },
+        );
     if (initial != null) {
       _selectedPoint = LatLng(initial.latitude, initial.longitude);
     }
@@ -240,6 +263,7 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
   @override
   void dispose() {
     _debounce?.cancel();
+    unawaited(_resetTiles.close());
     _address.dispose();
     super.dispose();
   }
@@ -256,6 +280,7 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
       ),
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
@@ -267,6 +292,30 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
                 ),
               ),
             ),
+            if (_mapTileError)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        words(
+                          context,
+                          'تعذّر تحميل أجزاء من الخريطة. تأكد من الاتصال قبل اختيار الموقع.',
+                          'Some map tiles could not load. Check your connection before selecting.',
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _mapTileError = false);
+                        _resetTiles.add(null);
+                      },
+                      child: Text(words(context, 'إعادة التحميل', 'Retry map')),
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               flex: 3,
               child: FlutterMap(
@@ -282,16 +331,7 @@ class _DeliveryLocationPickerState extends State<DeliveryLocationPicker> {
                   onTap: (_, selected) => _choosePoint(selected),
                 ),
                 children: [
-                  // NetworkTileProvider in flutter_map >=8.2 caches tiles
-                  // persistently using the provider's HTTP cache policy.
-                  widget.mapTileLayer ??
-                      TileLayer(
-                        urlTemplate: _tileUrl,
-                        userAgentPackageName: 'com.library.library_app',
-                        maxNativeZoom: 19,
-                        keepBuffer: 1,
-                        panBuffer: 0,
-                      ),
+                  _mapTiles,
                   if (point != null)
                     MarkerLayer(
                       markers: [
