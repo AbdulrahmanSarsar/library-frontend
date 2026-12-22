@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
+import 'package:library_app/core/widgets/library_privacy_links.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/features/auth/ui/login_screen.dart';
 import 'package:library_app/features/auth/ui/register_screen.dart';
@@ -98,12 +99,16 @@ class WelcomePageScreen extends StatelessWidget {
                           onTap: () => _open(context, const LoginScreen()),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          t.termsAgreement,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.lightestMuted,
-                            fontSize: 11,
+                        TextButton(
+                          onPressed: () => openLibraryPrivacy(context),
+                          child: Text(
+                            Localizations.localeOf(context).languageCode == 'ar'
+                                ? 'سياسة الخصوصية'
+                                : 'Privacy policy',
+                            style: const TextStyle(
+                              color: AppColors.lightestMuted,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       ],
