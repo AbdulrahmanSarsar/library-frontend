@@ -7,6 +7,7 @@ class Endpoints {
   static const register = '/auth/register';
   static const login = '/auth/login';
   static const logout = '/auth/logout';
+  static const deleteAccount = '/auth/account';
   static const me = '/auth/me';
 
   // Profile

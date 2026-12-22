@@ -1,3 +1,4 @@
+import 'package:library_app/core/widgets/library_privacy_links.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/library_api.dart';
@@ -230,6 +231,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     // زر إنشاء الحساب
                     PremiumButton(text: t.registerBtn, onTap: _register),
+                    TextButton(
+                      onPressed: () => openLibraryPrivacy(context),
+                      child: Text(
+                        words(context, 'سياسة الخصوصية', 'Privacy policy'),
+                      ),
+                    ),
                     const SizedBox(height: 12),
 
                     // الانتقال لتسجيل الدخول لمن لديه حساب

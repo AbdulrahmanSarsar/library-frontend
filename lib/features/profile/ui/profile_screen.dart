@@ -1,3 +1,4 @@
+import 'package:library_app/core/widgets/library_privacy_links.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/library_api.dart';
@@ -57,6 +58,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // The profile remains usable without the optional order count.
     }
     return (user: user, orderCount: orderCount);
+  }
+
+  Future<void> _deleteAccount() async {
+    if (_busy) return;
+    final language = apiLanguage(context);
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => const _DeleteAccountDialog(),
+    );
+    if (password == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await LibraryApi.shared.deleteAccount(password, language);
+      LibraryCart.shared.clear();
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const WelcomePageScreen()),
+        (_) => false,
+      );
+    } on ApiFailure catch (error) {
+      if (!mounted) return;
+      if (error.status == 409) {
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            content: Text(
+              words(
+                ctx,
+                'يلزم مراجعة سجل حسابك قبل الحذف. افتح صفحة طلب الحذف للتواصل مع المكتبة.',
+                'Your account records require review before deletion. Use the public deletion page to contact the library.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => openLibraryPrivacy(ctx, deletion: true),
+                child: Text(
+                  words(ctx, 'صفحة حذف الحساب', 'Account deletion page'),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(MaterialLocalizations.of(ctx).closeButtonLabel),
+              ),
+            ],
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.status == 422
+                  ? words(
+                      context,
+                      'ما تأكدت كلمة المرور.',
+                      'Could not verify the password.',
+                    )
+                  : error.message,
+            ),
+          ),
+        );
+      }
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              words(
+                context,
+                'ما تأكدت من نتيجة الحذف. راجع صفحة طلب الحذف قبل المحاولة مجدداً.',
+                'Deletion could not be confirmed. Check the public deletion page before retrying.',
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _logout() async {
@@ -161,6 +240,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
               _buildLogoutButton(t),
+              TextButton(
+                onPressed: () => openLibraryPrivacy(context),
+                child: Text(words(context, 'سياسة الخصوصية', 'Privacy policy')),
+              ),
+              TextButton(
+                onPressed: _busy ? null : _deleteAccount,
+                child: Text(
+                  words(context, 'حذف حساب القارئ', 'Delete reader account'),
+                ),
+              ),
             ],
           ),
         ),
@@ -498,7 +587,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 14),
                     Center(
                       child: Text(
-                        t.languageSheetNote,
+                        words(
+                          context,
+                          'بيتحدّث اتجاه العرض فوراً.',
+                          'Screen direction updates immediately.',
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.black54,
@@ -600,4 +693,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      words(context, 'حذف الحساب نهائياً؟', 'Permanently delete this account?'),
+    ),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          words(
+            context,
+            'هالإجراء ما فيك ترجعه. أكّد بكلمة مرورك.',
+            'This cannot be undone. Confirm with your password.',
+          ),
+        ),
+        TextField(
+          controller: _password,
+          obscureText: true,
+          enableSuggestions: false,
+          autocorrect: false,
+          maxLength: 72,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: words(context, 'كلمة المرور', 'Password'),
+          ),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+      ),
+      TextButton(
+        onPressed: _password.text.isEmpty
+            ? null
+            : () => Navigator.pop(context, _password.text),
+        child: Text(words(context, 'حذف نهائي', 'Delete permanently')),
+      ),
+    ],
+  );
 }

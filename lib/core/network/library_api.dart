@@ -164,6 +164,18 @@ class LibraryApi {
           ))['data']
           as Map<String, dynamic>;
 
+  Future<void> deleteAccount(String password, String language) async {
+    await request(
+      'DELETE',
+      Endpoints.deleteAccount,
+      language,
+      body: {'password': password},
+      authenticated: true,
+      expectedStatus: 200,
+    );
+    await clearSession();
+  }
+
   Future<void> logout(String language) async {
     _loggingOut = true;
     try {

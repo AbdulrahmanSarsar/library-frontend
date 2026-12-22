@@ -127,4 +127,48 @@ void main() {
       expect((await orders.place(order, 'ar'))['id'], 12);
     },
   );
+
+  test(
+    'deletion conflict retains session; confirmed deletion removes it',
+    () async {
+      var permitted = false;
+      const baseUrl = 'https://library.test/api/v1';
+      const storage = FlutterSecureStorage();
+      final api = LibraryApi(
+        baseUrl: baseUrl,
+        storage: storage,
+        client: MockClient((request) async {
+          if (request.url.path.endsWith('/login')) {
+            return reply({
+              'success': true,
+              'data': {'token': 'test-token'},
+            }, 200);
+          }
+          expect(request.url.path, '/api/v1/auth/account');
+          expect(request.method, 'DELETE');
+          expect(request.headers['authorization'], 'Bearer test-token');
+          expect(jsonDecode(request.body), {'password': 'test-only'});
+          return permitted
+              ? reply({'success': true, 'data': null}, 200)
+              : reply({'success': false, 'message': 'Review required'}, 409);
+        }),
+      );
+      await api.authenticate('/auth/login', {}, 'ar');
+      await expectLater(
+        api.deleteAccount('test-only', 'ar'),
+        throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 409)),
+      );
+      expect(api.signedIn, isTrue);
+      expect(
+        await storage.read(key: 'library.session.token:$baseUrl'),
+        'test-token',
+      );
+
+      permitted = true;
+      await api.deleteAccount('test-only', 'ar');
+
+      expect(api.signedIn, isFalse);
+      expect(await storage.read(key: 'library.session.token:$baseUrl'), isNull);
+    },
+  );
 }
