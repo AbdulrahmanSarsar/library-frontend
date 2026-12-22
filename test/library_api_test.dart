@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,6 +12,9 @@ http.Response reply(Object body, int status) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   test('uses the locale header and decodes Arabic catalog data', () async {
     final api = LibraryApi(
       baseUrl: 'https://library.test/api/v1',
