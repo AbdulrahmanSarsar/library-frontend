@@ -191,6 +191,8 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                                 return BookCard(
                                   width: double.infinity,
                                   title: book.title,
+                                  bookId: book.id,
+                                  coverUrl: book.coverUrl,
                                   author: book.author,
                                   price: '${book.price} SYP',
                                   available: t.availableCount(book.quantity),

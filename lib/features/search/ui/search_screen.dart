@@ -9,6 +9,8 @@ import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/core/widgets/app_state_view.dart';
 import 'package:library_app/features/catalog/data/categories_api.dart';
 
+import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
+
 import 'search_skeleton.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -237,9 +239,21 @@ class _SearchScreenState extends State<SearchScreen> {
                                         ),
                                       );
                                     },
-                                    leading: const Icon(
-                                      Icons.menu_book,
-                                      color: AppColors.dark,
+                                    leading: SizedBox(
+                                      width: 32,
+                                      height: 44,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(5),
+                                        child: CatalogBookCover(
+                                          bookId: books[i].id,
+                                          title: books[i].title,
+                                          coverUrl: books[i].coverUrl,
+                                          placeholder: const Icon(
+                                            Icons.menu_book,
+                                            color: AppColors.dark,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                     title: Text(
                                       books[i].title,
