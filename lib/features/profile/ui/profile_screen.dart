@@ -1,4 +1,5 @@
 import 'package:library_app/core/widgets/library_privacy_links.dart';
+import 'package:library_app/core/notifications/android_push.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/library_api.dart';
@@ -141,7 +142,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _busy = true);
     try {
       if (LibraryApi.shared.signedIn) {
-        await LibraryApi.shared.logout(apiLanguage(context));
+        final language = apiLanguage(context);
+        await AndroidPush.shared?.registration.stop();
+        await LibraryApi.shared.logout(language);
       }
     } on ApiFailure catch (error) {
       if (error.status != 401) {

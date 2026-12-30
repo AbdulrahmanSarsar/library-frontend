@@ -1,4 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:library_app/core/notifications/android_push.dart';
+import 'package:library_app/core/network/library_api.dart';
+import 'package:library_app/core/widgets/api_content.dart';
+import 'package:library_app/features/home/ui/notifications_screen.dart';
 
 import '../../features/basket/data/library_cart.dart';
 
@@ -21,14 +27,91 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
   late int _currentNavIndex;
   final _homeRefresh = ValueNotifier<int>(0);
+  final _push = AndroidPush.shared;
+  final _subscriptions = <StreamSubscription<dynamic>>[];
+  String? _language;
+  bool _openingInbox = false;
 
   @override
   void initState() {
     super.initState();
     _currentNavIndex = widget.initialIndex;
+    WidgetsBinding.instance.addObserver(this);
+    final push = _push;
+    if (push == null) return;
+    _subscriptions.add(push.tokenRefresh.listen((_) => _syncPush()));
+    _subscriptions.add(push.foregroundMessages.listen((_) => _onPush()));
+    _subscriptions.add(push.openedMessages.listen((_) => _openPushInbox()));
+    unawaited(_checkInitialMessage());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = apiLanguage(context);
+    if (_language == language) return;
+    _language = language;
+    final push = _push;
+    if (push != null) unawaited(push.registration.start(language));
+  }
+
+  void _syncPush() {
+    final language = _language;
+    final push = _push;
+    if (mounted && language != null && push != null) {
+      unawaited(push.registration.sync(language));
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncPush();
+  }
+
+  Future<void> _checkInitialMessage() async {
+    try {
+      if (await _push?.initialMessage() != null && mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _openPushInbox());
+      }
+    } on Exception {
+      // An unavailable Firebase service must not prevent login.
+    }
+  }
+
+  void _onPush() {
+    if (!mounted || !LibraryApi.shared.signedIn) return;
+    _homeRefresh.value++;
+    _push?.refreshInbox();
+    if (_openingInbox) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          words(context, 'عندك إشعار جديد', 'You have a new notification'),
+        ),
+        action: SnackBarAction(
+          label: words(context, 'عرض', 'View'),
+          onPressed: _openPushInbox,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPushInbox() async {
+    if (!mounted || !LibraryApi.shared.signedIn || _openingInbox) return;
+    _openingInbox = true;
+    try {
+      // Never trust push data as an order ID or display private payloads:
+      // fetch the currently authenticated reader's actual notifications.
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+      );
+    } finally {
+      _openingInbox = false;
+      if (mounted) _homeRefresh.value++;
+    }
   }
 
   // مفاتيح مستقلة لكل تبويب للحفاظ على الشريط السفلي عند الدخول لصفحات فرعية مثل (05)
@@ -75,6 +158,12 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    for (final subscription in _subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    final push = _push;
+    if (push != null) unawaited(push.registration.stop());
     _homeRefresh.dispose();
     super.dispose();
   }

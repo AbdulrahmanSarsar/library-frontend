@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/core/notifications/android_push.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -32,6 +33,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _loading = true;
   bool _failed = false;
   bool _updating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AndroidPush.shared?.refreshSignal.addListener(_onPush);
+  }
+
+  void _onPush() {
+    if (mounted && _language != null && !_updating) _load(1);
+  }
+
+  @override
+  void dispose() {
+    AndroidPush.shared?.refreshSignal.removeListener(_onPush);
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
