@@ -150,12 +150,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   String _group(LibraryNotification item, AppLocalizations t) {
     final local = item.createdAt?.toLocal();
-    if (local == null)
+    if (local == null) {
       return words(context, 'إشعارات سابقة', 'Earlier notifications');
+    }
     final today = DateUtils.dateOnly(DateTime.now());
     if (DateUtils.isSameDay(today, local)) return t.today;
-    if (DateUtils.isSameDay(today.subtract(const Duration(days: 1)), local))
+    if (DateUtils.isSameDay(today.subtract(const Duration(days: 1)), local)) {
       return t.yesterday;
+    }
     return MaterialLocalizations.of(context).formatMediumDate(local);
   }
 
