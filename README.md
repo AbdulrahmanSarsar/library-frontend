@@ -53,3 +53,16 @@ flutter run --dart-define=API_BASE_URL=https://library.almanarsoft.com/api/v1
 اختبار على الموبايل: سجّل الدخول مرة واحدة، أغلق التطبيق من التطبيقات
 الحديثة وافتحه مجدداً، ثم سجّل الخروج وأعد فتحه. يجب أن تظهر شاشة الترحيب
 فقط بعد تسجيل الخروج أو انتهاء صلاحية الجلسة.
+
+### Android Firebase push notifications
+
+The Android client uses the registered Android app's non-secret Firebase
+configuration at `android/app/google-services.json`. Push is initialized only
+on Android, registers a real device token with the authenticated backend after
+permission is granted, and retries on app resume or token rotation. A tap opens
+the signed-in reader's inbox; messages received in the foreground refresh it.
+The backend must have a service-account JSON from the same Firebase project
+configured through `FIREBASE_CREDENTIALS` on the server, outside the public
+directory. Never commit a service-account private key. iOS messaging requires a
+separate Firebase iOS registration and APNs setup; in-app database
+notifications continue working on both platforms.
