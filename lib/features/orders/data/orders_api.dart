@@ -23,6 +23,29 @@ class OrdersApi {
     );
   }
 
+  Future<List<OrderJson>> listAll(String language) async {
+    final orders = <int, OrderJson>{};
+    int page = 1;
+    int lastPage;
+    do {
+      final response = await list(language, page++);
+      lastPage = response.lastPage;
+      for (final order in response.orders) {
+        orders[order['id'] as int] = order;
+      }
+    } while (page <= lastPage);
+    return orders.values.toList();
+  }
+
+  Future<OrderJson> cancel(int id, String language) async =>
+      (await api.request(
+            'POST',
+            Endpoints.cancelOrder(id),
+            language,
+            authenticated: true,
+          ))['data']
+          as OrderJson;
+
   Future<OrderJson> details(int id, String language) async =>
       (await api.request(
             'GET',
@@ -51,3 +74,8 @@ class OrdersApi {
     );
   }
 }
+
+/// The API remains authoritative if the order changed while the screen was open.
+bool canCancelOrder(OrderJson order) =>
+    (order['status'] as Map?)?['value'] == 'preparing' &&
+    (order['payment_status'] as Map?)?['value'] == 'unpaid';

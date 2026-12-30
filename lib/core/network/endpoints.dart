@@ -15,6 +15,7 @@ class Endpoints {
       '/profile'; // GET getProfile, POST updateProfile (multipart)
   static const changePassword = '/profile/password';
   static const updateLocale = '/profile/locale';
+  static const fcmToken = '/profile/fcm-token';
 
   // Catalog
   static const categories = '/categories';
@@ -28,6 +29,7 @@ class Endpoints {
   static const orders = '/orders'; // GET listOrders, POST createOrder
   static String order(int orderId) => '/orders/$orderId';
   static String confirmReceipt(int orderId) => '/orders/$orderId/status';
+  static String cancelOrder(int orderId) => '/orders/$orderId/cancel';
 
   // Borrowings
   static const borrowings = '/borrowings';

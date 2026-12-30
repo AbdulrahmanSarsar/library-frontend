@@ -12,7 +12,8 @@ import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
-  const OrderDetailsScreen({super.key, this.orderId});
+  const OrderDetailsScreen({super.key, this.orderId, this.api});
+  final OrdersApi? api;
   final int? orderId;
   @override
   State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
@@ -20,13 +21,16 @@ class OrderDetailsScreen extends StatefulWidget {
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   bool _confirming = false;
+  bool _cancelling = false;
 
   Future<void> _confirm(VoidCallback reload, AppLocalizations t) async {
-    if (_confirming) return;
+    if (_confirming || _cancelling) return;
     setState(() => _confirming = true);
     try {
-      await OrdersApi(LibraryApi.shared)
-          .confirm(widget.orderId!, apiLanguage(context));
+      await (widget.api ?? OrdersApi(LibraryApi.shared)).confirm(
+        widget.orderId!,
+        apiLanguage(context),
+      );
       if (mounted) {
         reload();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -57,6 +61,70 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     }
   }
 
+  Future<void> _cancel(VoidCallback reload) async {
+    if (_cancelling || _confirming || widget.orderId == null) return;
+    final language = apiLanguage(context);
+    setState(() => _cancelling = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(words(dialogContext, 'إلغاء الطلب', 'Cancel order')),
+          content: Text(
+            words(
+              dialogContext,
+              'هل تريد إلغاء هذا الطلب؟ لا يمكنك التراجع عن الإلغاء.',
+              'Cancel this order? This cannot be undone.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(words(dialogContext, 'تراجع', 'Keep order')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(
+                words(dialogContext, 'تأكيد الإلغاء', 'Confirm cancellation'),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      await (widget.api ?? OrdersApi(LibraryApi.shared)).cancel(
+        widget.orderId!,
+        language,
+      );
+      if (!mounted) return;
+      reload();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.dark,
+          content: Text(words(context, 'تم إلغاء الطلب', 'Order cancelled')),
+        ),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is ApiFailure && error.message.isNotEmpty
+                ? error.message
+                : words(
+                    context,
+                    'تعذّر تأكيد الإلغاء، راجع حالة الطلب.',
+                    'Could not confirm cancellation. Check the order status.',
+                  ),
+          ),
+        ),
+      );
+      reload();
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
   String _date(Object? value) {
     final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
     if (date == null) return '—';
@@ -72,8 +140,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       return _scaffold(t, null, () {});
     }
     return ApiContent<OrderJson>(
-      load: (language) =>
-          OrdersApi(LibraryApi.shared).details(widget.orderId!, language),
+      load: (language) => (widget.api ?? OrdersApi(LibraryApi.shared)).details(
+        widget.orderId!,
+        language,
+      ),
       loading: const Scaffold(body: SafeArea(child: ListCardsSkeleton())),
       builder: (_, order, reload) => _scaffold(t, order, reload),
     );
@@ -150,6 +220,29 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       icon: Icons.check_rounded,
                       onTap: () => _confirm(reload, t),
                     ),
+                  if (canCancelOrder(order))
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: _cancelling || _confirming
+                            ? null
+                            : () => _cancel(reload),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          side: BorderSide(
+                            color: AppColors.error.withValues(alpha: 0.25),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                        icon: const Icon(Icons.cancel_outlined),
+                        label: Text(
+                          words(context, 'إلغاء الطلب', 'Cancel order'),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -164,16 +257,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final statusColor = switch (status['value']) {
       'sent' => AppColors.sent,
       'received' => AppColors.delivered,
+      'cancelled' => AppColors.error,
       _ => AppColors.preparing,
     };
     final statusBg = switch (status['value']) {
       'sent' => AppColors.sentBg,
       'received' => AppColors.deliveredBg,
+      'cancelled' => AppColors.error.withValues(alpha: 0.1),
       _ => AppColors.preparingBg,
     };
     final statusIcon = switch (status['value']) {
       'sent' => Icons.send_rounded,
       'received' => Icons.check_rounded,
+      'cancelled' => Icons.cancel_rounded,
       _ => Icons.circle,
     };
     final payment = order['payment_status'] as OrderJson;
@@ -308,8 +404,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final steps = [
       (t.orderReceived, _date(order['created_at']), true, true),
       milestone('preparing', t.statusPreparing),
-      milestone('sent', t.statusShipped),
-      milestone('received', t.statusDelivered),
+      if ((order['status'] as Map?)?['value'] == 'cancelled')
+        milestone('cancelled', words(context, 'تم الإلغاء', 'Cancelled'))
+      else ...[
+        milestone('sent', t.statusShipped),
+        milestone('received', t.statusDelivered),
+      ],
     ];
 
     return PremiumCard(
@@ -403,7 +503,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         (
           (row['book'] as OrderJson?)?['title']?.toString() ??
               words(context, 'كتاب', 'Book'),
-          t.returnBy(row['return_date']?.toString() ?? '—'),
+          (order['status'] as Map?)?['value'] == 'cancelled'
+              ? words(context, 'تم إلغاء الطلب', 'Order cancelled')
+              : t.returnBy(row['return_date']?.toString() ?? '—'),
           AppColors.dark,
           (row['book'] as OrderJson?)?['id'] as int?,
           (row['book'] as OrderJson?)?['cover_url'] as String?,

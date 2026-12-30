@@ -23,6 +23,7 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   late int _currentNavIndex;
+  final _homeRefresh = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -49,7 +50,7 @@ class _MainLayoutState extends State<MainLayout> {
         children: [
           _buildTabNavigator(
             0,
-            const HomeScreen(),
+            HomeScreen(refreshSignal: _homeRefresh),
           ), // 04 الرئيسية (ويتفرع منها 05)
           _buildTabNavigator(1, const SearchScreen()), // 06 البحث
           _buildTabNavigator(2, const CartScreen()), // 08 السلة
@@ -72,7 +73,14 @@ class _MainLayoutState extends State<MainLayout> {
     );
   }
 
+  @override
+  void dispose() {
+    _homeRefresh.dispose();
+    super.dispose();
+  }
+
   void _onTabTap(int index) {
+    if (index == 0) _homeRefresh.value++;
     if (_currentNavIndex == index) {
       _navKeys[index].currentState?.popUntil((route) => route.isFirst);
     } else {

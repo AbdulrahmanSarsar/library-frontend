@@ -2,7 +2,10 @@ import 'package:library_app/core/widgets/library_privacy_links.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/library_api.dart';
-import '../../../core/network/endpoints.dart';
+import '../../orders/data/orders_api.dart';
+import '../data/reader_library.dart';
+import 'borrow_archive_screen.dart';
+import 'statistics_screen.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
 import '../../basket/data/library_cart.dart';
@@ -39,25 +42,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<({Map<String, dynamic> user, int? orderCount})> _load(
-    String language,
-  ) async {
+  Future<({Map<String, dynamic> user, int? orderCount, int? activeCopies})>
+  _load(String language) async {
     final api = LibraryApi.shared;
     final user = await api.me(language);
     int? orderCount;
+    int? activeCopies;
     try {
-      final response = await api.request(
-        'GET',
-        Endpoints.orders,
-        language,
-        authenticated: true,
-      );
-      orderCount =
-          (response['meta'] as Map<String, dynamic>?)?['total'] as int?;
+      final library = await ReaderLibrary.load(OrdersApi(api), language);
+      orderCount = library.orders.length;
+      activeCopies = library.activeCopies;
     } on Exception {
-      // The profile remains usable without the optional order count.
+      // Profile remains usable if order data temporarily fails.
     }
-    return (user: user, orderCount: orderCount);
+    return (user: user, orderCount: orderCount, activeCopies: activeCopies);
   }
 
   Future<void> _deleteAccount() async {
@@ -201,59 +199,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
-      body: ApiContent<({Map<String, dynamic> user, int? orderCount})>(
-        load: _load,
-        loading: const ListCardsSkeleton(),
-        builder: (context, result, reload) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 105),
-          child: Column(
-            children: [
-              _buildProfileHeaderCard(result.user),
-              const SizedBox(height: 14),
-              Row(
+      body:
+          ApiContent<
+            ({Map<String, dynamic> user, int? orderCount, int? activeCopies})
+          >(
+            load: _load,
+            loading: const ListCardsSkeleton(),
+            builder: (context, result, reload) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 105),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: _buildStatCard(
-                      count: '—',
-                      label: t.activeBorrows,
-                      icon: Icons.menu_book_rounded,
+                  _buildProfileHeaderCard(result.user),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatCard(
+                          count: result.activeCopies?.toString() ?? '—',
+                          label: t.activeBorrows,
+                          icon: Icons.menu_book_rounded,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildStatCard(
+                          count: result.orderCount?.toString() ?? '—',
+                          label: t.orders,
+                          icon: Icons.description_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _buildMenuCard(
+                    reload,
+                    selectedLanguage,
+                    t,
+                    (result.user['address']
+                                as Map<String, dynamic>?)?['address_text']
+                            ?.toString() ??
+                        '—',
+                  ),
+                  const SizedBox(height: 16),
+                  _buildLogoutButton(t),
+                  TextButton(
+                    onPressed: () => openLibraryPrivacy(context),
+                    child: Text(
+                      words(context, 'سياسة الخصوصية', 'Privacy policy'),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildStatCard(
-                      count: result.orderCount?.toString() ?? '—',
-                      label: t.orders,
-                      icon: Icons.description_rounded,
+                  TextButton(
+                    onPressed: _busy ? null : _deleteAccount,
+                    child: Text(
+                      words(
+                        context,
+                        'حذف حساب القارئ',
+                        'Delete reader account',
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              _buildMenuCard(
-                selectedLanguage,
-                t,
-                (result.user['address']
-                            as Map<String, dynamic>?)?['address_text']
-                        ?.toString() ??
-                    '—',
-              ),
-              const SizedBox(height: 16),
-              _buildLogoutButton(t),
-              TextButton(
-                onPressed: () => openLibraryPrivacy(context),
-                child: Text(words(context, 'سياسة الخصوصية', 'Privacy policy')),
-              ),
-              TextButton(
-                onPressed: _busy ? null : _deleteAccount,
-                child: Text(
-                  words(context, 'حذف حساب القارئ', 'Delete reader account'),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -381,6 +389,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildMenuCard(
+    VoidCallback reload,
     String selectedLanguage,
     AppLocalizations t,
     String defaultAddress,
@@ -405,9 +414,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _buildMenuTile(
               title: t.borrowArchive,
-              subtitle: words(context, 'غير مربوط بعد', 'Not connected yet'),
+              subtitle: words(
+                context,
+                'الاستعارات الحالية والمرجعة',
+                'Active and returned loans',
+              ),
               icon: Icons.inventory_2_rounded,
-              onTap: _unavailable,
+              onTap: () async {
+                await Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BorrowArchiveScreen(),
+                  ),
+                );
+                if (mounted) reload();
+              },
             ),
             const Divider(
               height: 1,
@@ -417,9 +437,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _buildMenuTile(
               title: t.myStatistics,
-              subtitle: words(context, 'غير مربوط بعد', 'Not connected yet'),
+              subtitle: words(
+                context,
+                'إحصائيات استعاراتك وطلباتك',
+                'Your loans and orders',
+              ),
               icon: Icons.bar_chart_rounded,
-              onTap: _unavailable,
+              onTap: () async {
+                await Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StatisticsScreen(),
+                  ),
+                );
+                if (mounted) reload();
+              },
             ),
             const Divider(
               height: 1,
