@@ -405,12 +405,14 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                           color: AppColors.delivered,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          t.returned,
-                          style: const TextStyle(
-                            color: AppColors.delivered,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            t.returned,
+                            style: const TextStyle(
+                              color: AppColors.delivered,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -419,26 +421,29 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                 ],
               ),
             ),
-            TextButton(
-              onPressed: book['bookId'] == null
-                  ? null
-                  : () => _openBorrow(book, borrowAgain: true),
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.lightest,
-                foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+            const SizedBox(width: 6),
+            Flexible(
+              child: TextButton(
+                onPressed: book['bookId'] == null
+                    ? null
+                    : () => _openBorrow(book, borrowAgain: true),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.lightest,
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-              child: Text(
-                t.borrowAgain,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                child: Text(
+                  t.borrowAgain,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ),

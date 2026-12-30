@@ -36,7 +36,12 @@ class _ApiContentState<T> extends State<ApiContent<T>> {
     }
   }
 
-  void _reload() => setState(() => _future = widget.load(_language!));
+  void _reload() {
+    final future = widget.load(_language!);
+    setState(() {
+      _future = future;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(

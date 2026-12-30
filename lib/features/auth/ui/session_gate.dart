@@ -34,7 +34,10 @@ class _SessionGateState extends State<SessionGate> {
   }
 
   void _retry() {
-    setState(() => _session = widget.api.restoreSession(_language!));
+    final session = widget.api.restoreSession(_language!);
+    setState(() {
+      _session = session;
+    });
   }
 
   @override

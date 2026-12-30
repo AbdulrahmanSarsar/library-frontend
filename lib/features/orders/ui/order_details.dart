@@ -275,112 +275,88 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final payment = order['payment_status'] as OrderJson;
     final paid = payment['value'] == 'paid';
     final paymentColor = paid ? AppColors.delivered : AppColors.error;
-    return PremiumCard(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    Widget row({
+      required String title,
+      required String value,
+      required String label,
+      required IconData icon,
+      required Color color,
+      required Color background,
+    }) => Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.orderStatus,
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    _date(matches.lastOrNull?['at'] ?? order['created_at']),
-                    style: const TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
+              Text(
+                title,
+                style: const TextStyle(color: Colors.black54, fontSize: 12),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: statusBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, size: 13, color: statusColor),
-                    const SizedBox(width: 5),
-                    Text(
-                      status['label'] as String,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 3),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.darkest,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 13, color: color),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return PremiumCard(
+      child: Column(
+        children: [
+          row(
+            title: t.orderStatus,
+            value: _date(matches.lastOrNull?['at'] ?? order['created_at']),
+            label: status['label'] as String,
+            icon: statusIcon,
+            color: statusColor,
+            background: statusBg,
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(color: AppColors.lightest, thickness: 1.5),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.payment,
-                    style: const TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    (order['payment_method'] as OrderJson)['label'] as String,
-                    style: const TextStyle(
-                      color: AppColors.darkest,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: paymentColor.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      paid ? Icons.check_rounded : Icons.error_rounded,
-                      size: 13,
-                      color: paymentColor,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      payment['label'] as String,
-                      style: TextStyle(
-                        color: paymentColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          row(
+            title: t.payment,
+            value: (order['payment_method'] as OrderJson)['label'] as String,
+            label: payment['label'] as String,
+            icon: paid ? Icons.check_rounded : Icons.error_rounded,
+            color: paymentColor,
+            background: paymentColor.withValues(alpha: 0.10),
           ),
         ],
       ),
