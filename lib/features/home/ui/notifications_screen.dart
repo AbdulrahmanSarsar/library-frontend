@@ -2,86 +2,180 @@ import 'package:flutter/material.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
+import 'package:library_app/features/catalog/ui/book_details_screen.dart';
 import 'package:library_app/features/orders/ui/order_details.dart';
-import 'package:library_app/features/profile/ui/borrow_archive_screen.dart';
+
+import '../../orders/data/orders_api.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/list_cards_skeleton.dart';
+import '../data/notifications_api.dart';
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({super.key, this.api});
+  final NotificationsApi? api;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final List notifications = [
-    {
-      'groupKey': 'today',
-      'title': '3 days left to return "The Alchemist"',
-      'subtitle': 'Due date is Wed, Dec 9. Prepare it ahead of time.',
-      'time': '9:00 AM',
-      'icon': Icons.schedule_rounded,
-      'iconColor': AppColors.preparing,
-      'isUnread': true,
-      'routeType': 'archive',
-    },
-    {
-      'groupKey': 'today',
-      'title': 'Your order ORD-2026-0131 is on the way',
-      'subtitle': 'The library updated your order status to "Shipped".',
-      'time': '12:30 PM',
-      'icon': Icons.send_rounded,
-      'iconColor': AppColors.sent,
-      'isUnread': true,
-      'routeType': 'order',
-    },
-    {
-      'groupKey': 'yesterday',
-      'title': '2 days overdue returning "Cities of Salt"',
-      'subtitle': 'Please return it soon so you can borrow new books.',
-      'time': 'Yesterday 9:00 AM',
-      'icon': Icons.warning_amber_rounded,
-      'iconColor': AppColors.error,
-      'isUnread': false,
-      'routeType': 'archive',
-    },
-    {
-      'groupKey': 'yesterday',
-      'title': 'You received your order ORD-2026-0117',
-      'subtitle': 'We wish you an enjoyable read.',
-      'time': 'Yesterday 6:40 PM',
-      'icon': Icons.check_rounded,
-      'iconColor': AppColors.delivered,
-      'isUnread': false,
-      'routeType': 'order',
-    },
-  ];
+  NotificationsApi get _api =>
+      widget.api ?? NotificationsApi(LibraryApi.shared);
+  String? _language;
+  List<LibraryNotification> _notifications = [];
+  int _page = 1;
+  int _lastPage = 1;
+  int _generation = 0;
+  bool _loading = true;
+  bool _failed = false;
+  bool _updating = false;
 
-  void _markAllAsRead(AppLocalizations t) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = apiLanguage(context);
+    if (language != _language) {
+      _language = language;
+      _load(1);
+    }
+  }
+
+  Future<void> _load(int page) async {
+    final generation = ++_generation;
     setState(() {
-      for (final item in notifications) {
-        item['isUnread'] = false;
-      }
+      _loading = true;
+      _failed = false;
     });
+    try {
+      final result = await _api.list(_language!, page);
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _notifications = result.notifications;
+        _page = page;
+        _lastPage = result.lastPage;
+        _loading = false;
+      });
+    } on Exception {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  void _error(Object error) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        duration: const Duration(milliseconds: 900),
-        backgroundColor: AppColors.dark,
-        content: Text(t.allNotificationsRead),
+        content: Text(
+          error is ApiFailure && error.message.isNotEmpty
+              ? error.message
+              : words(
+                  context,
+                  'تعذّر تحديث الإشعارات',
+                  'Could not update notifications',
+                ),
+        ),
       ),
     );
+  }
+
+  Future<void> _markAllAsRead(AppLocalizations t) async {
+    if (_updating || _loading || _failed) return;
+    setState(() => _updating = true);
+    final language = _language!;
+    try {
+      await _api.markAllRead(language);
+      if (!mounted) return;
+      setState(
+        () =>
+            _notifications = _notifications.map((n) => n.markedRead()).toList(),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(milliseconds: 900),
+          backgroundColor: AppColors.dark,
+          content: Text(t.allNotificationsRead),
+        ),
+      );
+      await _load(_page);
+    } on Exception catch (error) {
+      _error(error);
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
+  }
+
+  Future<void> _open(LibraryNotification item) async {
+    if (_updating) return;
+    setState(() => _updating = true);
+    try {
+      if (item.isUnread) {
+        await _api.markRead(item.id, _language!);
+        if (!mounted) return;
+        setState(() {
+          _notifications = _notifications
+              .map((n) => n.id == item.id ? n.markedRead() : n)
+              .toList();
+        });
+      }
+      if (!mounted) return;
+      if (item.orderId != null) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => OrderDetailsScreen(
+              orderId: item.orderId,
+              api: OrdersApi(_api.api),
+            ),
+          ),
+        );
+      } else if (item.bookId != null) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BookDetails(bookId: item.bookId),
+          ),
+        );
+      }
+      if (mounted) await _load(_page);
+    } on Exception catch (error) {
+      _error(error);
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
+  }
+
+  String _group(LibraryNotification item, AppLocalizations t) {
+    final local = item.createdAt?.toLocal();
+    if (local == null) {
+      return words(context, 'إشعارات سابقة', 'Earlier notifications');
+    }
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (DateUtils.isSameDay(today, local)) return t.today;
+    if (DateUtils.isSameDay(today.subtract(const Duration(days: 1)), local)) {
+      return t.yesterday;
+    }
+    return MaterialLocalizations.of(context).formatMediumDate(local);
+  }
+
+  String _time(LibraryNotification item) {
+    final date = item.createdAt?.toLocal();
+    return date == null
+        ? '—'
+        : MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(date));
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-
-    final todayItems = notifications
-        .where((n) => n['groupKey'] == 'today')
-        .toList();
-    final yesterdayItems = notifications
-        .where((n) => n['groupKey'] == 'yesterday')
-        .toList();
-
+    final groups = <String, List<LibraryNotification>>{};
+    for (final notification in _notifications) {
+      groups.putIfAbsent(_group(notification, t), () => []).add(notification);
+    }
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
@@ -124,52 +218,94 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => _markAllAsRead(t),
+            onPressed:
+                _loading || _updating || _failed || _notifications.isEmpty
+                ? null
+                : () => _markAllAsRead(t),
             child: Text(
               t.markAllRead,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
           const SizedBox(width: 6),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSectionTitle(t.today),
-            const SizedBox(height: 8),
-            ...todayItems.map((item) => _buildNotificationCard(item)),
-            const SizedBox(height: 16),
-            _buildSectionTitle(t.yesterday),
-            const SizedBox(height: 8),
-            ...yesterdayItems.map((item) => _buildNotificationCard(item)),
-          ],
-        ),
-      ),
+      body: _loading
+          ? const ListCardsSkeleton()
+          : _failed
+          ? AppStateView.error(context, onRetry: () => _load(_page))
+          : RefreshIndicator(
+              onRefresh: () => _load(1),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  if (_notifications.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 70),
+                      child: AppStateView.empty(
+                        context,
+                        icon: Icons.notifications_none_rounded,
+                        title: words(
+                          context,
+                          'لا توجد إشعارات',
+                          'No notifications',
+                        ),
+                        subtitle: words(
+                          context,
+                          'ستظهر تحديثات طلباتك ومواعيد الإرجاع هنا.',
+                          'Order updates and return reminders will appear here.',
+                        ),
+                      ),
+                    ),
+                  for (final group in groups.entries) ...[
+                    _buildSectionTitle(group.key),
+                    const SizedBox(height: 8),
+                    ...group.value.map(_buildNotificationCard),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_page > 1 || _page < _lastPage)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: _page > 1 && !_updating
+                              ? () => _load(_page - 1)
+                              : null,
+                          child: Text(words(context, 'السابق', 'Previous')),
+                        ),
+                        TextButton(
+                          onPressed: _page < _lastPage && !_updating
+                              ? () => _load(_page + 1)
+                              : null,
+                          child: Text(words(context, 'التالي', 'Next')),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: AppColors.dark,
-        fontWeight: FontWeight.bold,
-        fontSize: 14,
-      ),
-    );
-  }
+  Widget _buildSectionTitle(String title) => Text(
+    title,
+    style: const TextStyle(
+      color: AppColors.dark,
+      fontWeight: FontWeight.bold,
+      fontSize: 14,
+    ),
+  );
 
-  Widget _buildNotificationCard(Map<String, dynamic> item) {
-    final bool isUnread = item['isUnread'] == true;
-    final Color iconColor = item['iconColor'] as Color;
-
+  Widget _buildNotificationCard(LibraryNotification item) {
+    final isUnread = item.isUnread;
+    final (icon, iconColor) = switch (item.type) {
+      'return_reminder' => (Icons.schedule_rounded, AppColors.preparing),
+      'order_cancelled' => (Icons.cancel_rounded, AppColors.error),
+      'order_placed' => (Icons.check_rounded, AppColors.delivered),
+      'status_changed' => (Icons.send_rounded, AppColors.sent),
+      _ => (Icons.notifications_rounded, AppColors.primary),
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: PremiumCard(
@@ -182,20 +318,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               : Colors.transparent,
           width: 1.5,
         ),
-        onTap: () {
-          setState(() {
-            item['isUnread'] = false;
-          });
-          final routeType = item['routeType'] as String?;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => routeType == 'order'
-                  ? const OrderDetailsScreen()
-                  : const BorrowArchiveScreen(),
-            ),
-          );
-        },
+        onTap: _updating ? null : () => _open(item),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -206,7 +329,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 color: iconColor.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: Icon(item['icon'] as IconData, color: iconColor, size: 20),
+              child: Icon(icon, color: iconColor, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -214,7 +337,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item['title'] as String,
+                    item.title,
                     style: TextStyle(
                       color: AppColors.darkest,
                       fontWeight: isUnread ? FontWeight.bold : FontWeight.w600,
@@ -223,7 +346,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    item['subtitle'] as String,
+                    item.body,
                     style: const TextStyle(
                       color: Colors.black54,
                       fontSize: 12,
@@ -232,7 +355,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    item['time'] as String,
+                    _time(item),
                     style: const TextStyle(color: Colors.black45, fontSize: 11),
                   ),
                 ],

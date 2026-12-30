@@ -13,20 +13,52 @@ import '../../../core/widgets/shimmer_skeletons.dart';
 import '../../catalog/data/categories_api.dart';
 import '../../orders/data/orders_api.dart';
 import '../../search/ui/search_screen.dart';
+import '../data/notifications_api.dart';
+import 'notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.refreshSignal});
+  final Listenable? refreshSignal;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final TextEditingController searchController = TextEditingController();
   int? _selectedCategoryId;
   String? _language;
   late Future<Map<String, dynamic>> _profileFuture;
   late Future<({String title, DateTime date})?> _returnFuture;
+  late Future<int> _unreadFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.refreshSignal?.addListener(_refreshUnread);
+  }
+
+  void _refreshUnread() {
+    if (!mounted || _language == null) return;
+    setState(() {
+      _unreadFuture = NotificationsApi(LibraryApi.shared)
+          .unreadCount(_language!);
+      _returnFuture = _nextReturn(_language!);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshUnread();
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+    );
+    _refreshUnread();
+  }
 
   @override
   void didChangeDependencies() {
@@ -36,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _language = language;
       _profileFuture = LibraryApi.shared.me(language);
       _returnFuture = _nextReturn(language);
+      _unreadFuture = NotificationsApi(LibraryApi.shared).unreadCount(language);
     }
   }
 
@@ -66,6 +99,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    widget.refreshSignal?.removeListener(_refreshUnread);
+    WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.dispose();
   }
@@ -343,23 +378,50 @@ class _HomeScreenState extends State<HomeScreen> {
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  words(
-                    context,
-                    'الإشعارات مو مربوطة حالياً.',
-                    'Notifications are not connected yet.',
-                  ),
-                ),
-              ),
-            ),
-            child: const SizedBox(
+            onTap: _openNotifications,
+            child: SizedBox(
               width: 46,
               height: 46,
-              child: Icon(
-                Icons.notifications_outlined,
-                color: AppColors.darkest,
+              child: FutureBuilder<int>(
+                future: _unreadFuture,
+                builder: (context, snapshot) {
+                  final count = snapshot.hasData ? snapshot.data! : 0;
+                  return Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_outlined,
+                        color: AppColors.darkest,
+                      ),
+                      if (count > 0)
+                        PositionedDirectional(
+                          top: 2,
+                          end: 1,
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 17,
+                              minHeight: 17,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              count > 99 ? '99+' : '$count',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
           ),

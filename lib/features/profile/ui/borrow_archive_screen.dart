@@ -3,9 +3,19 @@ import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/catalog/ui/book_details_screen.dart';
+import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
+
+import '../../../core/network/library_api.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/list_cards_skeleton.dart';
+import '../../orders/data/orders_api.dart';
+import '../../orders/ui/order_details.dart';
+import '../data/reader_library.dart';
 
 class BorrowArchiveScreen extends StatefulWidget {
-  const BorrowArchiveScreen({super.key});
+  const BorrowArchiveScreen({super.key, this.api});
+  final OrdersApi? api;
 
   @override
   State<BorrowArchiveScreen> createState() => _BorrowArchiveScreenState();
@@ -14,60 +24,58 @@ class BorrowArchiveScreen extends StatefulWidget {
 class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
   int selectedTabIndex = 0;
 
-  final List borrowedBooks = [
-    {
-      'title': 'The Alchemist',
-      'dueText': 'Return Wed, Dec 9',
-      'days': 3,
-      'unitKey': 'days',
-      'status': 'current',
+  Future<ReaderLibrary> _load(String language) =>
+      ReaderLibrary.load(widget.api ?? OrdersApi(LibraryApi.shared), language);
+
+  Map<String, dynamic> _card(ReaderBorrow borrow, AppLocalizations t) {
+    final now = DateTime.now();
+    final overdue = borrow.overdue(now);
+    final days = borrow.daysLeft(now);
+    final date = borrow.dueDate;
+    return {
+      'title': borrow.title.isEmpty
+          ? words(context, 'كتاب', 'Book')
+          : borrow.title,
+      'author': borrow.author,
+      'bookId': borrow.bookId,
+      'orderId': borrow.orderId,
+      'coverUrl': borrow.coverUrl,
+      'dueText': date == null
+          ? '—'
+          : t.returnBy(
+              MaterialLocalizations.of(context).formatMediumDate(date),
+            ),
+      'days': days?.abs().toString() ?? '—',
+      'unitKey': overdue ? 'late' : 'days',
+      'status': overdue ? 'overdue' : 'current',
       'coverColor': AppColors.primary,
-      'ringColor': AppColors.preparing,
-      'progress': 0.35,
-    },
-    {
-      'title': 'Season of Migration to the North',
-      'dueText': 'Return Dec 18',
-      'days': 12,
-      'unitKey': 'days',
-      'status': 'current',
-      'coverColor': AppColors.dark,
-      'ringColor': AppColors.primary,
-      'progress': 0.85,
-    },
-    {
-      'title': 'Cities of Salt',
-      'dueText': 'Due was Dec 4',
-      'days': -2,
-      'unitKey': 'late',
-      'status': 'overdue',
-      'coverColor': AppColors.darkest,
-      'ringColor': AppColors.error,
-      'progress': 1.0,
-    },
-    {
-      'title': 'Granada Trilogy',
-      'dueText': 'Return Dec 15',
-      'days': 9,
-      'unitKey': 'days',
-      'status': 'current',
-      'coverColor': AppColors.mid,
-      'ringColor': AppColors.primary,
-      'progress': 0.65,
-    },
-  ];
+      'ringColor': overdue ? AppColors.error : AppColors.primary,
+      'progress': borrow.progress(now),
+      'quantity': borrow.quantity,
+    };
+  }
 
-  final List recentlyReturned = [
-    {'title': 'Men in the Sun', 'coverColor': AppColors.coverTeal},
-  ];
-
-  List get filteredBooks {
-    if (selectedTabIndex == 0) {
-      return borrowedBooks;
-    } else if (selectedTabIndex == 1) {
-      return recentlyReturned;
+  Future<void> _openBorrow(
+    Map<String, dynamic> book, {
+    bool borrowAgain = false,
+  }) async {
+    final id = book['bookId'] as int?;
+    if (borrowAgain && id != null) {
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              BookDetails(bookId: id, catalogAuthor: book['author'] as String?),
+        ),
+      );
     } else {
-      return borrowedBooks.where((b) => b['status'] == 'overdue').toList();
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => OrderDetailsScreen(
+            orderId: book['orderId'] as int,
+            api: widget.api,
+          ),
+        ),
+      );
     }
   }
 
@@ -117,37 +125,68 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildFilterTabs(tabs),
-            const SizedBox(height: 18),
-            if (selectedTabIndex == 1)
-              ...recentlyReturned.map(
-                (book) => _buildRecentlyReturnedCard(book, t),
-              )
-            else ...[
-              ...filteredBooks.map((book) => _buildActiveBookCard(book, t)),
-              if (selectedTabIndex == 0) ...[
-                const SizedBox(height: 14),
-                Text(
-                  t.recentlyReturned,
-                  style: const TextStyle(
-                    color: AppColors.darkest,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+      body: ApiContent<ReaderLibrary>(
+        load: _load,
+        loading: const ListCardsSkeleton(),
+        builder: (context, library, reload) {
+          final now = DateTime.now();
+          final active = library.borrows.where((b) => !b.returned).toList()
+            ..sort(
+              (a, b) => (a.dueDate ?? DateTime(9999)).compareTo(
+                b.dueDate ?? DateTime(9999),
+              ),
+            );
+          final returned = library.borrows.where((b) => b.returned).toList()
+            ..sort((a, b) => b.returnedAt!.compareTo(a.returnedAt!));
+          final displayed = selectedTabIndex == 1
+              ? returned
+              : selectedTabIndex == 2
+              ? active.where((b) => b.overdue(now)).toList()
+              : active;
+          return RefreshIndicator(
+            onRefresh: () async => reload(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+              children: [
+                _buildFilterTabs(tabs),
+                const SizedBox(height: 18),
+                if (displayed.isEmpty)
+                  AppStateView.empty(
+                    context,
+                    title: words(context, 'لا توجد استعارات', 'No borrowings'),
+                    subtitle: words(
+                      context,
+                      'ستظهر كتبك المستعارة هنا بعد استلام الطلب.',
+                      'Your borrowed books will appear after you receive an order.',
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                ...recentlyReturned.map(
-                  (book) => _buildRecentlyReturnedCard(book, t),
-                ),
+                for (final borrow in displayed)
+                  selectedTabIndex == 1
+                      ? _buildRecentlyReturnedCard(_card(borrow, t), t)
+                      : _buildActiveBookCard(_card(borrow, t), t),
+                if (selectedTabIndex == 0 && returned.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    t.recentlyReturned,
+                    style: const TextStyle(
+                      color: AppColors.darkest,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...returned
+                      .take(5)
+                      .map(
+                        (borrow) =>
+                            _buildRecentlyReturnedCard(_card(borrow, t), t),
+                      ),
+                ],
               ],
-            ],
-          ],
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -209,12 +248,7 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: PremiumCard(
         padding: const EdgeInsets.all(12),
-        onTap: () {
-          Navigator.of(
-            context,
-            rootNavigator: true,
-          ).push(MaterialPageRoute(builder: (_) => const BookDetails()));
-        },
+        onTap: () => _openBorrow(book),
         child: Row(
           children: [
             Container(
@@ -224,10 +258,16 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                 color: book['coverColor'] as Color,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.menu_book_rounded,
-                color: Colors.white,
-                size: 22,
+              clipBehavior: Clip.antiAlias,
+              child: CatalogBookCover(
+                bookId: book['bookId'] as int?,
+                title: book['title'] as String,
+                coverUrl: book['coverUrl'] as String?,
+                placeholder: const Icon(
+                  Icons.menu_book_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -245,7 +285,7 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    book['dueText'] as String,
+                    '${book['dueText']} • ${t.booksItemsCount(book['quantity'] as int)}',
                     style: TextStyle(
                       color: isOverdue ? AppColors.error : Colors.black54,
                       fontSize: 12,
@@ -321,10 +361,16 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                 color: book['coverColor'] as Color,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.menu_book_rounded,
-                color: Colors.white,
-                size: 22,
+              clipBehavior: Clip.antiAlias,
+              child: CatalogBookCover(
+                bookId: book['bookId'] as int?,
+                title: book['title'] as String,
+                coverUrl: book['coverUrl'] as String?,
+                placeholder: const Icon(
+                  Icons.menu_book_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -359,12 +405,14 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                           color: AppColors.delivered,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          t.returned,
-                          style: const TextStyle(
-                            color: AppColors.delivered,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            t.returned,
+                            style: const TextStyle(
+                              color: AppColors.delivered,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -373,44 +421,29 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
                 ],
               ),
             ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  borrowedBooks.insert(0, {
-                    'title': book['title'],
-                    'dueText': 'Return in 14 days',
-                    'days': 14,
-                    'unitKey': 'days',
-                    'status': 'current',
-                    'coverColor': book['coverColor'],
-                    'ringColor': AppColors.primary,
-                    'progress': 1.0,
-                  });
-                  selectedTabIndex = 0;
-                });
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('${t.borrowAgain}: "${book['title']}"'),
-                    backgroundColor: AppColors.dark,
+            const SizedBox(width: 6),
+            Flexible(
+              child: TextButton(
+                onPressed: book['bookId'] == null
+                    ? null
+                    : () => _openBorrow(book, borrowAgain: true),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.lightest,
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
                   ),
-                );
-              },
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.lightest,
-                foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-              child: Text(
-                t.borrowAgain,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                child: Text(
+                  t.borrowAgain,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ),

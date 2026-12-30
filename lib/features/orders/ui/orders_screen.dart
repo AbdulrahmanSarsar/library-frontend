@@ -19,7 +19,7 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  static const _filterKeys = ['', 'preparing', 'sent', 'received'];
+  static const _filterKeys = ['', 'preparing', 'sent', 'received', 'cancelled'];
   int _selectedFilterIndex = 0;
   int _page = 1;
 
@@ -51,6 +51,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       t.statusPreparing,
       t.statusSent,
       t.statusDelivered,
+      words(context, 'ملغى', 'Cancelled'),
     ];
 
     return Scaffold(
@@ -203,16 +204,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final statusColor = switch (statusKey) {
       'sent' => AppColors.sent,
       'received' => AppColors.delivered,
+      'cancelled' => AppColors.error,
       _ => AppColors.preparing,
     };
     final statusBg = switch (statusKey) {
       'sent' => AppColors.sentBg,
       'received' => AppColors.deliveredBg,
+      'cancelled' => AppColors.error.withValues(alpha: 0.1),
       _ => AppColors.preparingBg,
     };
     final statusIcon = switch (statusKey) {
       'sent' => Icons.send_rounded,
       'received' => Icons.check_rounded,
+      'cancelled' => Icons.cancel_rounded,
       _ => Icons.circle,
     };
     final created = DateTime.tryParse(order['created_at'] as String? ?? '');
