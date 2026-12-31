@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/network/transaction_type.dart';
+
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -83,7 +86,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       for (final order in response.orders) {
         if ((order['status'] as Map?)?['value'] != 'received') continue;
         for (final item in (order['items'] as List<dynamic>? ?? [])) {
-          if (item is! Map || item['returned_at'] != null) continue;
+          if (item is! Map || isSaleItem(item) || item['returned_at'] != null) {
+            continue;
+          }
           final date = DateTime.tryParse(item['return_date']?.toString() ?? '');
           final title = (item['book'] as Map?)?['title'] as String?;
           if (date != null &&
@@ -299,7 +304,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               coverUrl: book.coverUrl,
                               author: book.author,
                               price: '${book.price} SYP',
-                              available: t.availableCount(book.quantity),
+                              available:
+                                  '${book.isSale ? words(context, "شراء", "Purchase") : words(context, "استعارة", "Rental")} • ${t.availableCount(book.quantity)}',
                               onTap: () {
                                 Navigator.of(context, rootNavigator: true).push(
                                   MaterialPageRoute(

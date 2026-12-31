@@ -44,3 +44,47 @@ class LibraryCart extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// A rental return deadline is 1–30 calendar days from today. UTC-normalized
+/// date-only values avoid daylight-saving differences in the day count.
+bool isValidRentalDate(String? value, {DateTime? now}) {
+  if (value == null || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
+    return false;
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null || parsed.toIso8601String().split('T').first != value) {
+    return false;
+  }
+  final today = now ?? DateTime.now();
+  final days = DateTime.utc(
+    parsed.year,
+    parsed.month,
+    parsed.day,
+  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  return days >= 1 && days <= 30;
+}
+
+/// Server derives the order's transaction types from the actual book records.
+/// Sale items explicitly send a null return date; rental dates are mandatory.
+List<Map<String, dynamic>>? buildOrderItems(
+  List<CartLine> lines,
+  Map<int, String> dates, {
+  DateTime? now,
+}) {
+  if (lines.isEmpty ||
+      lines.any(
+        (line) =>
+            !line.book.isSale &&
+            !isValidRentalDate(dates[line.book.id], now: now),
+      )) {
+    return null;
+  }
+  return [
+    for (final line in lines)
+      {
+        'book_id': line.book.id,
+        'quantity': line.quantity,
+        'return_date': line.book.isSale ? null : dates[line.book.id],
+      },
+  ];
+}

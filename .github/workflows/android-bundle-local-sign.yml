@@ -2,6 +2,9 @@ name: Android bundle for local signing
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['lib/**', 'android/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/android-bundle-local-sign.yml']
 
 permissions:
   contents: read
@@ -13,7 +16,7 @@ concurrency:
 jobs:
   unsigned-bundle:
     name: Build and validate unsigned AAB
-    if: github.repository == 'AbdulrahmanSarsar/library-frontend' && github.ref == 'refs/heads/main'
+    if: github.repository == 'AbdulrahmanSarsar/library-frontend' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

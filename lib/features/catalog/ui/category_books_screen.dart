@@ -195,7 +195,8 @@ class _ClassificationBooksState extends State<ClassificationBooks> {
                                   coverUrl: book.coverUrl,
                                   author: book.author,
                                   price: '${book.price} SYP',
-                                  available: t.availableCount(book.quantity),
+                                  available:
+                                      '${book.isSale ? words(context, "شراء", "Purchase") : words(context, "استعارة", "Rental")} • ${t.availableCount(book.quantity)}',
                                   onTap: () => Navigator.push(
                                     context,
                                     MaterialPageRoute<void>(

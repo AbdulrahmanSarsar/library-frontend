@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/endpoints.dart';
 import '../../../core/network/library_api.dart';
+import '../../../core/network/transaction_type.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
 import '../data/orders_api.dart';
@@ -219,6 +220,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
       'cancelled' => Icons.cancel_rounded,
       _ => Icons.circle,
     };
+    final hasPurchase = items.any(isSaleItem);
+    final hasRental = items.any((item) => !isSaleItem(item));
+    final type = hasPurchase && hasRental
+        ? words(context, 'شراء واستعارة', 'Purchase and rental')
+        : hasPurchase
+        ? words(context, 'شراء', 'Purchase')
+        : hasRental
+        ? words(context, 'استعارة', 'Rental')
+        : null;
     final created = DateTime.tryParse(order['created_at'] as String? ?? '');
     final label = [
       if (created != null)
@@ -274,6 +284,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         color: Colors.black54,
                       ),
                     ),
+                    if (type != null)
+                      Text(
+                        type,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
                   ],
                 ),
               ),

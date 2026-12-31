@@ -1,5 +1,6 @@
 import '../../../core/network/endpoints.dart';
 import '../../../core/network/library_api.dart';
+import '../../../core/network/transaction_type.dart';
 
 class LibraryCategory {
   const LibraryCategory({
@@ -29,6 +30,7 @@ class LibraryBook {
     required this.coverUrl,
     this.categoryName,
     this.publishYear,
+    this.transactionType = TransactionType.rent,
   });
   final int id;
   final String title;
@@ -39,6 +41,8 @@ class LibraryBook {
   final String? coverUrl;
   final String? categoryName;
   final int? publishYear;
+  final TransactionType transactionType;
+  bool get isSale => transactionType.isSale;
 
   static String _readAuthor(Object? value) {
     final name = value is Map ? value['name'] : value;
@@ -56,6 +60,7 @@ class LibraryBook {
     categoryName:
         (row['category'] as Map<String, dynamic>?)?['name'] as String?,
     publishYear: int.tryParse(row['publish_year'].toString()),
+    transactionType: TransactionType.fromJson(row['transaction_type']),
   );
 }
 

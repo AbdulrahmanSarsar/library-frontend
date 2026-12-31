@@ -8,7 +8,7 @@ import 'package:library_app/core/widgets/premium_card.dart';
 
 class OrderSuccessScreen extends StatelessWidget {
   final String orderId;
-  final String earliestReturnDate;
+  final String? earliestReturnDate;
 
   const OrderSuccessScreen({
     super.key,
@@ -153,26 +153,36 @@ class OrderSuccessScreen extends StatelessWidget {
                             _buildMiniBookSpine(AppColors.mid),
                           ],
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              t.earliestReturnDate,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.black54,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                earliestReturnDate == null
+                                    ? words(context, 'شراء', 'Purchase')
+                                    : t.earliestReturnDate,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black54,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              earliestReturnDate,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.darkest,
+                              const SizedBox(height: 2),
+                              Text(
+                                earliestReturnDate ??
+                                    words(
+                                      context,
+                                      'بلا موعد إرجاع',
+                                      'No return date',
+                                    ),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.darkest,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

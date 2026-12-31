@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/network/library_api.dart';
 import '../../../core/network/endpoints.dart';
 import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/email_verification.dart';
 
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/router/main_layout.dart';
@@ -12,7 +13,9 @@ import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/features/auth/ui/login_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({super.key, this.api});
+
+  final LibraryApi? api;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -25,9 +28,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final language = apiLanguage(context);
     setState(() => _busy = true);
     try {
-      await LibraryApi.shared.authenticate(Endpoints.register, {
+      await (widget.api ?? LibraryApi.shared).authenticate(Endpoints.register, {
         'name': usernameController.text.trim(),
         'phone': phoneController.text.trim(),
+        'email': validatedEmail(emailController.text)!,
         'password': passwordController.text,
         'password_confirmation': confirmPasswordController.text,
         'locale': language,
@@ -60,6 +64,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   final usernameController = TextEditingController();
   final phoneController = TextEditingController();
+  final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
@@ -67,6 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void dispose() {
     usernameController.dispose();
     phoneController.dispose();
+    emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
@@ -155,6 +161,45 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           Icons.phone,
                           color: AppColors.primary,
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    Text(
+                      words(context, 'البريد الإلكتروني', 'Email address'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.dark,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      key: const Key('register-email'),
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
+                      autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      validator: (value) => validateEmailField(context, value),
+                      decoration: _inputDecoration(
+                        hint: 'reader@example.com',
+                        suffixIcon: const Icon(
+                          Icons.mail_outline,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      words(
+                        context,
+                        'وثّق بريدك من الملف الشخصي لاستخدامه في استرجاع كلمة المرور.',
+                        'Verify your email in Profile to use password recovery.',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.dark,
                       ),
                     ),
                     const SizedBox(height: 14),

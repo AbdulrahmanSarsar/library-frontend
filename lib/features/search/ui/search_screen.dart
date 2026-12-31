@@ -261,7 +261,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    subtitle: Text(books[i].author),
+                                    subtitle: Text(
+                                      '${books[i].author} • ${books[i].isSale ? words(context, "شراء", "Purchase") : words(context, "استعارة", "Rental")}',
+                                    ),
                                     trailing: Text(
                                       '${books[i].price} SYP',
                                       style: const TextStyle(
