@@ -38,6 +38,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   double? _lat;
   double? _lng;
   bool _sending = false;
+  int _paymentIndex = 0;
+
+  static const _paymentMethods = ['cash_on_delivery', 'card', 'e_wallet'];
   bool _verifyBeforeRetry = false;
 
   bool _loadedAddress = false;
@@ -141,7 +144,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'address_text': _deliveryAddress,
         'latitude': _lat,
         'longitude': _lng,
-        'payment_method': 'cash_on_delivery',
+        'payment_method': _paymentMethods[_paymentIndex],
       }, language);
       final code = result['code'] as String;
       final sorted =
@@ -404,8 +407,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 title: t.bankCard,
                 subtitle: words(
                   context,
-                  'غير متاحة حالياً',
-                  'Currently unavailable',
+                  'محاكاة دفع فقط، دون خصم فعلي. تؤكد الإدارة الدفع.',
+                  'Simulated payment only. No charge; admin confirmation.',
                 ),
               ),
               const SizedBox(height: 10),
@@ -417,8 +420,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 title: t.eWallet,
                 subtitle: words(
                   context,
-                  'غير متاحة حالياً',
-                  'Currently unavailable',
+                  'محاكاة دفع فقط، دون خصم فعلي. تؤكد الإدارة الدفع.',
+                  'Simulated payment only. No charge; admin confirmation.',
                 ),
               ),
 
@@ -497,10 +500,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required String title,
     required String subtitle,
   }) {
-    final bool isSelected = index == 0;
+    final bool isSelected = index == _paymentIndex;
 
     return PremiumCard(
-      onTap: index == 0 ? () {} : null,
+      onTap: _sending || _verifyBeforeRetry
+          ? null
+          : () => setState(() => _paymentIndex = index),
       padding: const EdgeInsets.all(14),
       radius: 22,
       side: BorderSide(
