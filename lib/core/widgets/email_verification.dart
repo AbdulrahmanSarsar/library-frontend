@@ -47,6 +47,12 @@ String emailFailureMessage(
                 'تأكّد من البيانات وأعد المحاولة.',
                 'Check the details and try again.',
               );
+      case 409:
+        return words(
+          context,
+          'تعذّر ربط هذا البريد. جرّب بريداً آخر.',
+          'This email could not be linked. Try another email.',
+        );
       case 429:
         return words(
           context,

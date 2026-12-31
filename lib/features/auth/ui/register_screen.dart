@@ -285,11 +285,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 12),
 
                     // الانتقال لتسجيل الدخول لمن لديه حساب
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           t.alreadyHaveAccount,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.dark,
                             fontSize: 14,

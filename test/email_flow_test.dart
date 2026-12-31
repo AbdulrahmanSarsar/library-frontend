@@ -10,6 +10,7 @@ import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/network/email_api.dart';
 import 'package:library_app/core/network/library_api.dart';
 import 'package:library_app/core/widgets/email_verification.dart';
+import 'package:library_app/core/widgets/premium_button.dart';
 import 'package:library_app/features/auth/ui/login_screen.dart';
 import 'package:library_app/features/auth/ui/register_screen.dart';
 import 'package:library_app/features/auth/ui/reset_password_screen.dart';
@@ -111,13 +112,7 @@ void main() {
       await enter(tester, fields.at(1), '0944127788');
       await enter(tester, fields.at(3), 'testpass1');
       await enter(tester, fields.at(4), 'testpass1');
-      await tap(
-        tester,
-        find.text(
-          AppLocalizations.of(tester.element(find.byType(SignUpScreen)))!
-              .registerBtn,
-        ),
-      );
+      await tap(tester, find.byType(PremiumButton));
       expect(calls, 0);
       expect(find.text('Enter a valid email.'), findsOneWidget);
       await enter(
@@ -125,13 +120,7 @@ void main() {
         find.byKey(const Key('register-email')),
         'reader@example.com',
       );
-      await tap(
-        tester,
-        find.text(
-          AppLocalizations.of(tester.element(find.byType(SignUpScreen)))!
-              .registerBtn,
-        ),
-      );
+      await tap(tester, find.byType(PremiumButton));
       expect(calls, 1);
     },
   );
