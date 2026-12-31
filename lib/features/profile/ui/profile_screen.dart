@@ -1,5 +1,5 @@
 import 'package:library_app/core/widgets/library_privacy_links.dart';
-import 'package:library_app/core/notifications/android_push.dart';
+import 'package:library_app/core/notifications/device_push.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/library_api.dart';
@@ -7,6 +7,7 @@ import '../../orders/data/orders_api.dart';
 import '../data/reader_library.dart';
 import 'borrow_archive_screen.dart';
 import 'statistics_screen.dart';
+import 'whatsapp_notifications_screen.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
 import '../../basket/data/library_cart.dart';
@@ -20,7 +21,9 @@ import 'package:library_app/features/auth/ui/welcome_screen.dart';
 import 'package:library_app/features/profile/logic/locale_cubit.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.api});
+
+  final LibraryApi? api;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -28,6 +31,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _busy = false;
+  LibraryApi get _api => widget.api ?? LibraryApi.shared;
 
   void _unavailable() {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -45,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<({Map<String, dynamic> user, int? orderCount, int? activeCopies})>
   _load(String language) async {
-    final api = LibraryApi.shared;
+    final api = _api;
     final user = await api.me(language);
     int? orderCount;
     int? activeCopies;
@@ -69,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (password == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await LibraryApi.shared.deleteAccount(password, language);
+      await _api.deleteAccount(password, language);
       LibraryCart.shared.clear();
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
@@ -141,10 +145,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      if (LibraryApi.shared.signedIn) {
+      if (_api.signedIn) {
         final language = apiLanguage(context);
-        await AndroidPush.shared?.registration.stop();
-        await LibraryApi.shared.logout(language);
+        await DevicePush.shared?.registration.stop();
+        await _api.logout(language);
       }
     } on ApiFailure catch (error) {
       if (error.status != 401) {
@@ -242,6 +246,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 as Map<String, dynamic>?)?['address_text']
                             ?.toString() ??
                         '—',
+                    result.user,
                   ),
                   const SizedBox(height: 16),
                   _buildLogoutButton(t),
@@ -396,6 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String selectedLanguage,
     AppLocalizations t,
     String defaultAddress,
+    Map<String, dynamic> user,
   ) {
     return PremiumCard(
       padding: EdgeInsets.zero,
@@ -479,6 +485,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.location_on_rounded,
               onTap: _unavailable,
             ),
+            if (user['whatsapp_notifications_enabled'] is bool) ...[
+              const Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: AppColors.lightest,
+              ),
+              _buildMenuTile(
+                title: words(
+                  context,
+                  'إشعارات واتساب للطلبات',
+                  'WhatsApp order updates',
+                ),
+                subtitle: user['whatsapp_notifications_enabled'] == true
+                    ? words(context, 'مفعّلة', 'Enabled')
+                    : words(context, 'غير مفعّلة', 'Disabled'),
+                icon: Icons.chat_outlined,
+                onTap: () async {
+                  await Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => WhatsAppNotificationsScreen(
+                        phone: user['phone']?.toString() ?? '—',
+                        initiallyEnabled:
+                            user['whatsapp_notifications_enabled'] == true,
+                        api: widget.api,
+                      ),
+                    ),
+                  );
+                  if (mounted) reload();
+                },
+              ),
+            ],
           ],
         ),
       ),

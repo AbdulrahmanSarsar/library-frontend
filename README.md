@@ -63,6 +63,12 @@ permission is granted, and retries on app resume or token rotation. A tap opens
 the signed-in reader's inbox; messages received in the foreground refresh it.
 The backend must have a service-account JSON from the same Firebase project
 configured through `FIREBASE_CREDENTIALS` on the server, outside the public
-directory. Never commit a service-account private key. iOS messaging requires a
-separate Firebase iOS registration and APNs setup; in-app database
-notifications continue working on both platforms.
+directory. Never commit a service-account private key. iOS messaging requires a separate Firebase iOS registration and APNs setup;
+in-app database notifications continue working on both platforms. For iOS,
+register bundle ID `tech.abdulrahmansarsar.library` in the SAME Firebase project,
+install the matching `GoogleService-Info.plist` as a Runner target resource,
+enable Xcode Push Notifications + Background Modes (remote notifications),
+upload a permitted APNs authentication key in Firebase project settings, and
+reissue a matching provisioning profile. Only then build with
+`--dart-define=IOS_FIREBASE_ENABLED=true` and test on a physical device. No
+Android config is reused for iOS and no APNs secret belongs in Git.

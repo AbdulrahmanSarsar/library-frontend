@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/core/notifications/android_push.dart';
+import 'package:library_app/core/notifications/device_push.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_card.dart';
@@ -37,7 +37,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    AndroidPush.shared?.refreshSignal.addListener(_onPush);
+    DevicePush.shared?.refreshSignal.addListener(_onPush);
   }
 
   void _onPush() {
@@ -46,7 +46,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   void dispose() {
-    AndroidPush.shared?.refreshSignal.removeListener(_onPush);
+    DevicePush.shared?.refreshSignal.removeListener(_onPush);
     super.dispose();
   }
 

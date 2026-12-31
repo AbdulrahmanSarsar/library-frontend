@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:library_app/core/notifications/android_push.dart';
+import 'package:library_app/core/notifications/device_push.dart';
 import 'package:library_app/core/network/library_api.dart';
 import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/features/home/ui/notifications_screen.dart';
@@ -30,7 +30,7 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
   late int _currentNavIndex;
   final _homeRefresh = ValueNotifier<int>(0);
-  final _push = AndroidPush.shared;
+  final _push = DevicePush.shared;
   final _subscriptions = <StreamSubscription<dynamic>>[];
   String? _language;
   bool _openingInbox = false;
@@ -42,9 +42,15 @@ class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     final push = _push;
     if (push == null) return;
-    _subscriptions.add(push.tokenRefresh.listen((_) => _syncPush()));
-    _subscriptions.add(push.foregroundMessages.listen((_) => _onPush()));
-    _subscriptions.add(push.openedMessages.listen((_) => _openPushInbox()));
+    _subscriptions.add(
+      push.tokenRefresh.listen((_) => _syncPush(), onError: (_) {}),
+    );
+    _subscriptions.add(
+      push.foregroundMessages.listen((_) => _onPush(), onError: (_) {}),
+    );
+    _subscriptions.add(
+      push.openedMessages.listen((_) => _openPushInbox(), onError: (_) {}),
+    );
     unawaited(_checkInitialMessage());
   }
 

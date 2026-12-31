@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:library_app/core/network/library_api.dart';
+import 'package:library_app/core/notifications/device_push.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/core/widgets/app_state_view.dart';
@@ -30,11 +33,22 @@ class _SessionGateState extends State<SessionGate> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _language = apiLanguage(context);
-    _session ??= widget.api.restoreSession(_language!);
+    _session ??= _restoreSession(_language!);
+  }
+
+  Future<bool> _restoreSession(String language) async {
+    final signedIn = await widget.api.restoreSession(language);
+    if (!signedIn) {
+      // An invalid or missing saved auth session must not retain a device
+      // registration belonging to the previous reader.
+      final push = DevicePush.shared;
+      if (push != null) unawaited(push.registration.stop(force: true));
+    }
+    return signedIn;
   }
 
   void _retry() {
-    final session = widget.api.restoreSession(_language!);
+    final session = _restoreSession(_language!);
     setState(() {
       _session = session;
     });

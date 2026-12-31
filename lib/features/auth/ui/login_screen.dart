@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../core/network/library_api.dart';
 import '../../../core/network/endpoints.dart';
 import '../../../core/router/main_layout.dart';
+import '../../../core/widgets/api_content.dart';
+import 'reset_password_screen.dart';
 
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/premium_button.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.api});
+
+  final LibraryApi? api;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -30,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _hasError = false;
     });
     try {
-      await LibraryApi.shared.authenticate(Endpoints.login, {
+      await (widget.api ?? LibraryApi.shared).authenticate(Endpoints.login, {
         'phone': _phoneController.text.trim(),
         'password': _passwordController.text,
       }, Localizations.localeOf(context).languageCode);
@@ -44,6 +48,34 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _forgotPassword() async {
+    if (_busy) return;
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ResetPasswordScreen(
+          initialPhone: _phoneController.text,
+          api: widget.api,
+        ),
+      ),
+    );
+    if (!mounted || changed != true) return;
+    setState(() {
+      _passwordController.clear();
+      _hasError = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          words(
+            context,
+            'تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.',
+            'Password reset complete. Sign in with your new password.',
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -258,7 +290,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
 
-              const SizedBox(height: 30),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: _busy ? null : _forgotPassword,
+                  style: TextButton.styleFrom(foregroundColor: AppColors.dark),
+                  child: Text(
+                    words(context, 'نسيت كلمة المرور؟', 'Forgot password?'),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
 
               // 7. Gradient login button
               PremiumButton(

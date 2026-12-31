@@ -75,8 +75,8 @@ class PushRegistration {
     });
   }
 
-  Future<void> stop() {
-    if (!_active) return _tail;
+  Future<void> stop({bool force = false}) {
+    if (!_active && !force) return _tail;
     _active = false;
     _generation++;
     _registeredToken = null;

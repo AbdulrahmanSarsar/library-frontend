@@ -90,4 +90,24 @@ void main() {
     await registration.sync('ar');
     expect(attempts, 2);
   });
+  test(
+    'confirmed signed-out launch removes persisted native registration',
+    () async {
+      final auto = <bool>[];
+      var removed = false;
+      final registration = PushRegistration(
+        isSignedIn: () => false,
+        hasPermission: (_) async => true,
+        setAutoInit: (enabled) async => auto.add(enabled),
+        getToken: () async => 'not-used',
+        deleteToken: () async {
+          removed = true;
+        },
+        sendToken: (_, _) async => fail('signed-out should not register'),
+      );
+      await registration.stop(force: true);
+      expect(auto, [false]);
+      expect(removed, isTrue);
+    },
+  );
 }
