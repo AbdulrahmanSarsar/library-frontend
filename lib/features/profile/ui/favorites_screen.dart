@@ -1,59 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
-import 'package:library_app/core/widgets/premium_card.dart';
 import 'package:library_app/features/catalog/ui/book_details_screen.dart';
 
-class FavoritesScreen extends StatefulWidget {
-  const FavoritesScreen({super.key});
+import '../../catalog/data/categories_api.dart';
+import '../../catalog/ui/widget/book_card.dart';
+import '../../catalog/ui/widget/widgets/category_books_skeleton.dart';
+import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/empty_illustration.dart';
+import '../../../core/widgets/shimmer_skeletons.dart';
+import '../../../core/network/library_api.dart';
+import '../data/favorites_api.dart';
 
+class FavoritesScreen extends StatefulWidget {
+  const FavoritesScreen({super.key, this.api});
+  final FavoritesApi? api;
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  final List favoriteBooks = [
-    {
-      'title': 'Cities of Salt',
-      'author': 'Abdul Rahman Munif',
-      'price': '3,000 SYP',
-      'availableCount': 2,
-      'coverColor': AppColors.darkest,
-      'isFavorite': true,
-    },
-    {
-      'title': "Sophie's World",
-      'author': 'Jostein Gaarder',
-      'price': '2,500 SYP',
-      'availableCount': 3,
-      'coverColor': AppColors.coverTeal,
-      'isFavorite': true,
-    },
-    {
-      'title': 'The Muqaddimah',
-      'author': 'Ibn Khaldun',
-      'price': '3,500 SYP',
-      'availableCount': 4,
-      'coverColor': AppColors.dark,
-      'isFavorite': true,
-    },
-    {
-      'title': 'Granada Trilogy',
-      'author': 'Radwa Ashour',
-      'price': '2,800 SYP',
-      'availableCount': 2,
-      'coverColor': AppColors.primary,
-      'isFavorite': true,
-    },
-  ];
+  int _page = 1;
+  final Set<int> _busy = {};
+  FavoritesApi get _api => widget.api ?? FavoritesApi(LibraryApi.shared);
+
+  Future<void> _remove(
+    LibraryBook book,
+    VoidCallback reload,
+    bool lastOnPage,
+  ) async {
+    if (_busy.contains(book.id)) return;
+    setState(() => _busy.add(book.id));
+    try {
+      await _api.setFavorite(book.id, false, apiLanguage(context));
+      if (!mounted) return;
+      if (lastOnPage && _page > 1) {
+        setState(() => _page--);
+      } else {
+        reload();
+      }
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              words(
+                context,
+                'تعذر إزالة الكتاب، حاول مجدداً.',
+                'Could not remove the book. Try again.',
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy.remove(book.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final activeFavorites = favoriteBooks
-        .where((book) => book['isFavorite'] == true)
-        .toList();
-
     return Scaffold(
       backgroundColor: AppColors.lightest,
       appBar: AppBar(
@@ -95,192 +102,133 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           ),
         ),
       ),
+
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t.savedBooksCount(activeFavorites.length),
-              style: const TextStyle(
-                color: AppColors.dark,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: activeFavorites.isEmpty
-                  ? Center(
-                      child: Text(
-                        t.noFavoriteBooks,
-                        style: const TextStyle(
-                          color: AppColors.dark,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.only(bottom: 100),
-                      itemCount: activeFavorites.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            childAspectRatio: 0.62,
-                          ),
-                      itemBuilder: (context, index) {
-                        return _buildBookFavoriteCard(
-                          activeFavorites[index],
-                          t,
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBookFavoriteCard(Map<String, dynamic> book, AppLocalizations t) {
-    final bool isFav = book['isFavorite'] == true;
-
-    return PremiumCard(
-      padding: const EdgeInsets.all(8),
-      onTap: () {
-        Navigator.of(
-          context,
-          rootNavigator: true,
-        ).push(MaterialPageRoute(builder: (_) => const BookDetails()));
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: ShapeDecoration(
-                color: book['coverColor'] as Color,
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    book['title'] as String,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    height: 1.5,
-                    width: double.infinity,
-                    color: Colors.white30,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          book['author'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10.5,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            book['isFavorite'] = !isFav;
-                          });
-                        },
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            isFav
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 16,
-                            color: isFav ? AppColors.primary : Colors.black45,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+        child: ApiContent<({List<LibraryBook> books, int total, int lastPage})>(
+          key: ValueKey(_page),
+          load: (language) => _api.list(language, page: _page),
+          loading: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ShimmerEffect(child: SkeletonBox(width: 110, height: 13)),
+              SizedBox(height: 12),
+              Expanded(child: CategoryBooksSkeleton(showFilters: false)),
+            ],
           ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  book['title'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.darkest,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
+          builder: (context, result, reload) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.savedBooksCount(result.total),
+                style: const TextStyle(
+                  color: AppColors.dark,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  book['author'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.black54, fontSize: 11),
-                ),
-                const SizedBox(height: 4),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: result.books.isEmpty
+                    ? EmptyIllustration(
+                        kind: EmptyKind.favorites,
+                        title: t.noFavoriteBooks,
+                      )
+                    : RefreshIndicator(
+                        onRefresh: () async => reload(),
+                        child: GridView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(bottom: 32),
+                          itemCount: result.books.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 14,
+                                childAspectRatio: 0.62,
+                              ),
+                          itemBuilder: (context, index) {
+                            final book = result.books[index];
+                            return Stack(
+                              children: [
+                                BookCard(
+                                  title: book.title,
+                                  author: book.author,
+                                  price: '${book.price} SYP',
+                                  width: double.infinity,
+                                  available: t.availableCount(book.quantity),
+                                  coverUrl: book.coverUrl,
+                                  bookId: book.id,
+                                  onTap: () async {
+                                    await Navigator.of(
+                                      context,
+                                      rootNavigator: true,
+                                    ).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => BookDetails(
+                                          bookId: book.id,
+                                          catalogAuthor: book.author,
+                                          favoritesApi: _api,
+                                        ),
+                                      ),
+                                    );
+                                    if (mounted) reload();
+                                  },
+                                ),
+                                PositionedDirectional(
+                                  top: 14,
+                                  end: 14,
+                                  child: Material(
+                                    color: Colors.white,
+                                    shape: const CircleBorder(),
+                                    child: IconButton(
+                                      icon: const Icon(
+                                        Icons.favorite_rounded,
+                                        color: AppColors.primary,
+                                        size: 20,
+                                      ),
+                                      tooltip: words(
+                                        context,
+                                        'إزالة من المفضلة',
+                                        'Remove from favorites',
+                                      ),
+                                      onPressed: _busy.contains(book.id)
+                                          ? null
+                                          : () => _remove(
+                                              book,
+                                              reload,
+                                              result.books.length == 1,
+                                            ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+              ),
+              if (_page > 1 || _page < result.lastPage)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      book['price'] as String,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11.5,
-                      ),
+                    TextButton(
+                      onPressed: _page > 1
+                          ? () => setState(() => _page--)
+                          : null,
+                      child: Text(words(context, 'السابق', 'Previous')),
                     ),
-                    Text(
-                      t.availableCount(book['availableCount'] as int),
-                      style: const TextStyle(
-                        color: AppColors.delivered,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 10.5,
-                      ),
+                    TextButton(
+                      onPressed: _page < result.lastPage
+                          ? () => setState(() => _page++)
+                          : null,
+                      child: Text(words(context, 'التالي', 'Next')),
                     ),
                   ],
                 ),
-              ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

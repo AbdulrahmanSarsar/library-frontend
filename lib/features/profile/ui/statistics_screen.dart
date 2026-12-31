@@ -76,7 +76,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           widget.api ?? OrdersApi(LibraryApi.shared),
           language,
         ),
-        loading: const ListCardsSkeleton(),
+        loading: const StatisticsSkeleton(),
         builder: (context, library, reload) {
           final months = [3, 6, 12][selectedPeriodIndex];
           final data = library.statistics(DateTime.now(), months);

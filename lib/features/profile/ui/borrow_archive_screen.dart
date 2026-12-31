@@ -127,7 +127,7 @@ class _BorrowArchiveScreenState extends State<BorrowArchiveScreen> {
       ),
       body: ApiContent<ReaderLibrary>(
         load: _load,
-        loading: const ListCardsSkeleton(),
+        loading: const BorrowingsSkeleton(),
         builder: (context, library, reload) {
           final now = DateTime.now();
           final active = library.borrows.where((b) => !b.returned).toList()

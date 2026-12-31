@@ -13,6 +13,7 @@ import '../../../core/network/library_api.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/shimmer_skeletons.dart';
+import '../../../core/widgets/list_cards_skeleton.dart';
 import '../../catalog/data/categories_api.dart';
 import '../../orders/data/orders_api.dart';
 import '../../search/ui/search_screen.dart';
@@ -273,15 +274,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 key: ValueKey(_selectedCategoryId),
                 load: (language) =>
                     fetchBooks(language, categoryId: _selectedCategoryId),
-                loading: const ShimmerEffect(
+                loading: ShimmerEffect(
                   child: SizedBox(
                     height: 270,
-                    child: Row(
-                      children: [
-                        SkeletonBox(width: 135, height: 200, radius: 20),
-                        SizedBox(width: 12),
-                        SkeletonBox(width: 135, height: 200, radius: 20),
-                      ],
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(top: 4, bottom: 24),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 3,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (_, _) =>
+                          const SizedBox(width: 135, child: BookCardSkeleton()),
                     ),
                   ),
                 ),
