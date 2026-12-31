@@ -1,4 +1,5 @@
 import '../../orders/data/orders_api.dart';
+import '../../../core/network/transaction_type.dart';
 
 DateTime? _date(Object? value) =>
     DateTime.tryParse(value?.toString() ?? '')?.toLocal();
@@ -72,21 +73,23 @@ class ReaderLibrary {
       if ((order['status'] as Map?)?['value'] == 'received')
         for (final item
             in (order['items'] as List<dynamic>? ?? []).whereType<Map>())
-          ReaderBorrow(
-            orderId: order['id'] as int,
-            bookId: (item['book'] as Map?)?['id'] as int?,
-            title: (item['book'] as Map?)?['title'] as String? ?? '',
-            author:
-                ((item['book'] as Map?)?['author'] as Map?)?['name'] as String?,
-            coverUrl: (item['book'] as Map?)?['cover_url'] as String?,
-            category:
-                ((item['book'] as Map?)?['category'] as Map?)?['name']
-                    as String?,
-            quantity: item['quantity'] as int? ?? 0,
-            dueDate: DateTime.tryParse(item['return_date']?.toString() ?? ''),
-            receivedAt: orderReceivedDate(order),
-            returnedAt: _date(item['returned_at']),
-          ),
+          if (!isSaleItem(item))
+            ReaderBorrow(
+              orderId: order['id'] as int,
+              bookId: (item['book'] as Map?)?['id'] as int?,
+              title: (item['book'] as Map?)?['title'] as String? ?? '',
+              author:
+                  ((item['book'] as Map?)?['author'] as Map?)?['name']
+                      as String?,
+              coverUrl: (item['book'] as Map?)?['cover_url'] as String?,
+              category:
+                  ((item['book'] as Map?)?['category'] as Map?)?['name']
+                      as String?,
+              quantity: item['quantity'] as int? ?? 0,
+              dueDate: DateTime.tryParse(item['return_date']?.toString() ?? ''),
+              receivedAt: orderReceivedDate(order),
+              returnedAt: _date(item['returned_at']),
+            ),
   ];
 
   int get activeCopies => borrows

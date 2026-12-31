@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
 
 import '../../../core/network/library_api.dart';
+import '../../../core/network/transaction_type.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
 import '../data/orders_api.dart';
@@ -211,6 +212,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   _buildStatusCard(t, order),
                   const SizedBox(height: 14),
                   _buildTimelineCard(t, order),
+                  if (order['shipping'] is Map) ...[
+                    const SizedBox(height: 14),
+                    _buildShippingCard(order['shipping'] as Map),
+                  ],
                   const SizedBox(height: 14),
                   _buildBooksCard(t, order),
                   const SizedBox(height: 22),
@@ -472,6 +477,44 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
+  Widget _buildShippingCard(Map shipping) {
+    final carrier = shipping['carrier']?.toString().trim() ?? '';
+    final tracking = shipping['tracking_number']?.toString().trim() ?? '';
+    final status = shipping['status']?.toString().trim() ?? '';
+    if (carrier.isEmpty && tracking.isEmpty && status.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return PremiumCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            words(context, 'الشحن والتتبع', 'Shipping and tracking'),
+            style: const TextStyle(
+              color: AppColors.darkest,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (carrier.isNotEmpty)
+            Text(
+              '${words(context, "شركة الشحن", "Carrier")}: ${carrier == "babel" ? "Babel Express" : carrier}',
+            ),
+          if (tracking.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(words(context, 'رقم التتبع', 'Tracking number')),
+            SelectableText(tracking, textDirection: TextDirection.ltr),
+          ],
+          if (status.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text('${words(context, "حالة الشحن", "Shipment status")}: $status'),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildBooksCard(AppLocalizations t, OrderJson order) {
     final items = (order['items'] as List<dynamic>? ?? []).cast<OrderJson>();
     final orderBooks = [
@@ -479,9 +522,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         (
           (row['book'] as OrderJson?)?['title']?.toString() ??
               words(context, 'كتاب', 'Book'),
-          (order['status'] as Map?)?['value'] == 'cancelled'
-              ? words(context, 'تم إلغاء الطلب', 'Order cancelled')
-              : t.returnBy(row['return_date']?.toString() ?? '—'),
+          [
+            isSaleItem(row)
+                ? words(context, 'شراء', 'Purchase')
+                : words(context, 'استعارة', 'Rental'),
+            if ((order['status'] as Map?)?['value'] == 'cancelled')
+              words(context, 'تم إلغاء الطلب', 'Order cancelled')
+            else if (isSaleItem(row))
+              words(context, 'بلا موعد إرجاع', 'No return date')
+            else if (row['returned_at'] != null)
+              words(context, 'تم الإرجاع', 'Returned')
+            else if (row['return_date'] != null)
+              t.returnBy(row['return_date'].toString()),
+          ].join(' • '),
           AppColors.dark,
           (row['book'] as OrderJson?)?['id'] as int?,
           (row['book'] as OrderJson?)?['cover_url'] as String?,

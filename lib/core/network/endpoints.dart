@@ -9,6 +9,8 @@ class Endpoints {
   static const logout = '/auth/logout';
   static const deleteAccount = '/auth/account';
   static const me = '/auth/me';
+  static const forgotPassword = '/auth/password/forgot';
+  static const resetPassword = '/auth/password/reset';
 
   // Profile
   static const profile =
@@ -16,6 +18,8 @@ class Endpoints {
   static const changePassword = '/profile/password';
   static const updateLocale = '/profile/locale';
   static const fcmToken = '/profile/fcm-token';
+  static const requestEmailVerification = '/profile/email/request';
+  static const confirmEmailVerification = '/profile/email/confirm';
 
   // Catalog
   static const categories = '/categories';

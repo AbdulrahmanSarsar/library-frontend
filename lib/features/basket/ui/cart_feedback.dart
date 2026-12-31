@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/core/l10n/app_localizations.dart';
 import 'package:library_app/core/theme/app_colors.dart';
 import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/features/basket/data/library_cart.dart';
@@ -13,7 +12,14 @@ void addBookWithFeedback(
   final result = LibraryCart.shared.addWithResult(book);
   if (result == CartAddResult.added && !showSuccess) return;
   final message = switch (result) {
-    CartAddResult.added => AppLocalizations.of(context)!.addedToBorrowCart,
+    CartAddResult.added =>
+      book.isSale
+          ? words(context, 'تمت الإضافة إلى السلة', 'Added to cart')
+          : words(
+              context,
+              'تمت إضافة الاستعارة إلى السلة',
+              'Rental added to cart',
+            ),
     CartAddResult.insufficientStock => words(
       context,
       'الكمية المتوفرة من "${book.title}" هي ${book.quantity} فقط.',
@@ -21,8 +27,8 @@ void addBookWithFeedback(
     ),
     CartAddResult.copiesLimit => words(
       context,
-      'الحد الأقصى لاستعارة الكتاب هو 3 نسخ بالطلب الواحد.',
-      'You can borrow at most 3 copies per book in one order.',
+      'الحد الأقصى للكتاب هو 3 نسخ بالطلب الواحد.',
+      'You can order at most 3 copies per book in one order.',
     ),
     CartAddResult.titlesLimit => words(
       context,

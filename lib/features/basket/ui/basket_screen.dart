@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/widgets/api_content.dart';
+
 import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
 
 import '../data/library_cart.dart';
@@ -29,7 +32,10 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   void _onCartChanged() {
-    final ids = _cart.lines.map((line) => line.book.id).toSet();
+    final ids = _cart.lines
+        .where((line) => !line.book.isSale)
+        .map((line) => line.book.id)
+        .toSet();
     setState(() => _dates.removeWhere((id, _) => !ids.contains(id)));
   }
 
@@ -42,7 +48,10 @@ class _CartScreenState extends State<CartScreen> {
   String _returnDate(int id) {
     final now = DateTime.now();
     final fallback = DateTime(now.year, now.month, now.day + 14);
-    return _dates[id] ?? fallback.toIso8601String().split('T').first;
+    final date = _dates[id];
+    return isValidRentalDate(date)
+        ? date!
+        : fallback.toIso8601String().split('T').first;
   }
 
   String _displayDate(String isoDate) =>
@@ -59,7 +68,14 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final items = _cart.lines;
-    final dates = [for (final line in items) _returnDate(line.book.id)]..sort();
+    final dates = [
+      for (final line in items)
+        if (!line.book.isSale) _returnDate(line.book.id),
+    ]..sort();
+    final saleCount = items
+        .where((line) => line.book.isSale)
+        .fold<int>(0, (sum, line) => sum + line.quantity);
+    final rentCount = _totalBooksCount - saleCount;
 
     return Scaffold(
       backgroundColor: AppColors.lightest,
@@ -68,7 +84,7 @@ class _CartScreenState extends State<CartScreen> {
         elevation: 0,
         automaticallyImplyLeading: false,
         title: Text(
-          t.borrowCart,
+          words(context, 'سلة الطلبات', 'Cart'),
           style: const TextStyle(
             color: AppColors.darkest,
             fontSize: 22,
@@ -100,7 +116,7 @@ class _CartScreenState extends State<CartScreen> {
       body: items.isEmpty
           ? Center(
               child: Text(
-                t.emptyCart,
+                words(context, 'السلة فارغة حالياً', 'Your cart is empty'),
                 style: const TextStyle(
                   color: AppColors.dark,
                   fontSize: 16,
@@ -147,11 +163,34 @@ class _CartScreenState extends State<CartScreen> {
                           label: t.totalCopies,
                           value: '$_totalBooksCount',
                         ),
-                        const SizedBox(height: 10),
-                        _buildSummaryRow(
-                          label: t.earliestReturnDate,
-                          value: _displayDate(dates.first),
-                        ),
+                        if (saleCount > 0) ...[
+                          const SizedBox(height: 10),
+                          _buildSummaryRow(
+                            label: words(
+                              context,
+                              'نسخ شراء',
+                              'Purchase copies',
+                            ),
+                            value: '$saleCount',
+                          ),
+                        ],
+                        if (rentCount > 0) ...[
+                          const SizedBox(height: 10),
+                          if (saleCount > 0)
+                            _buildSummaryRow(
+                              label: words(
+                                context,
+                                'نسخ استعارة',
+                                'Rental copies',
+                              ),
+                              value: '$rentCount',
+                            ),
+                          if (saleCount > 0) const SizedBox(height: 10),
+                          _buildSummaryRow(
+                            label: t.earliestReturnDate,
+                            value: _displayDate(dates.first),
+                          ),
+                        ],
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Divider(
@@ -197,7 +236,8 @@ class _CartScreenState extends State<CartScreen> {
                             totalPrice: _totalPrice,
                             dates: {
                               for (final line in items)
-                                line.book.id: _returnDate(line.book.id),
+                                if (!line.book.isSale)
+                                  line.book.id: _returnDate(line.book.id),
                             },
                           ),
                         ),
@@ -265,64 +305,80 @@ class _CartScreenState extends State<CartScreen> {
                   style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
                 const SizedBox(height: 6),
-                // كبسولة موعد الإرجاع
-                GestureDetector(
-                  onTap: () async {
-                    final newDate = await showReturnDatePickerSheet(
+                // Sale copies never receive or display a return date.
+                if (item.book.isSale)
+                  Text(
+                    words(
                       context,
-                      bookTitle: item.book.title,
-                      initialDate: DateTime.parse(_returnDate(item.book.id)),
-                    );
-                    if (mounted &&
-                        newDate != null &&
-                        _cart.lines.any(
-                          (line) => line.book.id == item.book.id,
-                        )) {
-                      setState(() {
-                        _dates[item.book.id] = newDate;
-                      });
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      'شراء • بلا إرجاع',
+                      'Purchase • no return date',
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.lightest,
-                      borderRadius: BorderRadius.circular(20),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 12,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            '${t.returnPrefix} ${_displayDate(_returnDate(item.book.id))}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                  )
+                else
+                  GestureDetector(
+                    onTap: () async {
+                      final newDate = await showReturnDatePickerSheet(
+                        context,
+                        bookTitle: item.book.title,
+                        initialDate: DateTime.parse(_returnDate(item.book.id)),
+                      );
+                      if (mounted &&
+                          newDate != null &&
+                          _cart.lines.any(
+                            (line) =>
+                                line.book.id == item.book.id &&
+                                !line.book.isSale,
+                          )) {
+                        setState(() {
+                          _dates[item.book.id] = newDate;
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightest,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 12,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${t.returnPrefix} ${_displayDate(_returnDate(item.book.id))}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.edit_rounded,
-                          size: 11,
-                          color: AppColors.primary,
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.edit_rounded,
+                            size: 11,
+                            color: AppColors.primary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

@@ -18,6 +18,7 @@ class CheckoutScreen extends StatefulWidget {
   final num totalPrice;
   final Map<int, String> dates;
   final Widget Function(DeliveryLocation?)? locationPickerBuilder;
+  final LibraryApi? api;
 
   const CheckoutScreen({
     super.key,
@@ -25,6 +26,7 @@ class CheckoutScreen extends StatefulWidget {
     required this.totalPrice,
     required this.dates,
     this.locationPickerBuilder,
+    this.api,
   });
 
   @override
@@ -51,7 +53,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Future<void> _loadSavedAddress(String language) async {
     try {
-      final account = await LibraryApi.shared.me(language);
+      final account = await (widget.api ?? LibraryApi.shared).me(language);
       final saved = account['address'] as Map<String, dynamic>?;
       if (!mounted ||
           _editingAddress ||
@@ -117,8 +119,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = LibraryCart.shared;
     final lines = cart.lines;
     final language = apiLanguage(context);
-    final dates = [for (final line in lines) widget.dates[line.book.id]];
-    if (lines.isEmpty || dates.any((date) => date == null)) {
+    final items = buildOrderItems(lines, widget.dates);
+    if (items == null) {
       _message(
         words(
           context,
@@ -134,26 +136,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     setState(() => _sending = true);
     try {
-      final result = await OrdersApi(LibraryApi.shared).place({
-        'items': [
-          for (final line in lines)
-            {
-              'book_id': line.book.id,
-              'quantity': line.quantity,
-              'return_date': widget.dates[line.book.id]!,
-            },
-        ],
+      final result = await OrdersApi(widget.api ?? LibraryApi.shared).place({
+        'items': items,
         'address_text': _deliveryAddress,
         'latitude': _lat,
         'longitude': _lng,
         'payment_method': 'cash_on_delivery',
       }, language);
       final code = result['code'] as String;
-      final sorted = dates.cast<String>()..sort();
+      final sorted =
+          items.map((item) => item['return_date']).whereType<String>().toList()
+            ..sort();
       cart.clear();
       if (!mounted) return;
-      final earliest = MaterialLocalizations.of(context)
-          .formatMediumDate(DateTime.parse(sorted.first));
+      final earliest = sorted.isEmpty
+          ? null
+          : MaterialLocalizations.of(context)
+                .formatMediumDate(DateTime.parse(sorted.first));
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) =>
@@ -192,6 +191,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final lines = LibraryCart.shared.lines;
+    final sales = lines
+        .where((line) => line.book.isSale)
+        .fold<int>(0, (count, line) => count + line.quantity);
+    final rentals = lines
+        .where((line) => !line.book.isSale)
+        .fold<int>(0, (count, line) => count + line.quantity);
 
     return PopScope(
       canPop: !_sending,
@@ -418,6 +424,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
               const SizedBox(height: 22),
 
+              // Mixed-order summary records sale and rental copies separately.
+              if (sales > 0) ...[
+                Text(
+                  words(
+                    context,
+                    'شراء: $sales نسخة • استعارة: $rentals نسخة',
+                    'Purchase: $sales • Rental: $rentals',
+                  ),
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               // 3. شريط المجموع النهائي
               PremiumCard(
                 padding: const EdgeInsets.symmetric(

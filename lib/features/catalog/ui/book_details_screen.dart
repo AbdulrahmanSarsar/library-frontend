@@ -221,7 +221,13 @@ class _BookDetailsState extends State<BookDetails> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: _buildInfoCard(
-                              title: t.rentalPrice,
+                              title: book.isSale
+                                  ? words(
+                                      context,
+                                      'سعر الشراء',
+                                      'Purchase price',
+                                    )
+                                  : t.rentalPrice,
                               value: '${book.price} SYP',
                             ),
                           ),
@@ -255,7 +261,17 @@ class _BookDetailsState extends State<BookDetails> {
                       ),
                       const SizedBox(height: 20),
                       PremiumButton(
-                        text: t.addToBorrowCart,
+                        text: book.isSale
+                            ? words(
+                                context,
+                                'شراء • إضافة إلى السلة',
+                                'Buy • Add to cart',
+                              )
+                            : words(
+                                context,
+                                'استعارة • إضافة إلى السلة',
+                                'Rent • Add to cart',
+                              ),
                         icon: Icons.shopping_bag_rounded,
                         onTap: () => addBookWithFeedback(
                           context,
