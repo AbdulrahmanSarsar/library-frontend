@@ -8,6 +8,8 @@ import '../data/reader_library.dart';
 import 'borrow_archive_screen.dart';
 import 'statistics_screen.dart';
 import 'email_settings_screen.dart';
+import 'favorites_screen.dart';
+import '../data/favorites_api.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
 import '../../basket/data/library_cart.dart';
@@ -211,7 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ({Map<String, dynamic> user, int? orderCount, int? activeCopies})
           >(
             load: _load,
-            loading: const ListCardsSkeleton(),
+            loading: const ProfileSkeleton(),
             builder: (context, result, reload) => SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 105),
               child: Column(
@@ -411,9 +413,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             _buildMenuTile(
               title: t.favorites,
-              subtitle: words(context, 'غير مربوط بعد', 'Not connected yet'),
+              subtitle: words(
+                context,
+                'الكتب المحفوظة في حسابك',
+                'Books saved to your account',
+              ),
               icon: Icons.favorite_rounded,
-              onTap: _unavailable,
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(
+                  builder: (_) => FavoritesScreen(api: FavoritesApi(_api)),
+                ),
+              ),
             ),
             const Divider(
               height: 1,

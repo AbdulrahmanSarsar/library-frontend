@@ -31,6 +31,7 @@ class LibraryBook {
     this.categoryName,
     this.publishYear,
     this.transactionType = TransactionType.rent,
+    this.isFavorite = false,
   });
   final int id;
   final String title;
@@ -42,6 +43,7 @@ class LibraryBook {
   final String? categoryName;
   final int? publishYear;
   final TransactionType transactionType;
+  final bool isFavorite;
   bool get isSale => transactionType.isSale;
 
   static String _readAuthor(Object? value) {
@@ -61,6 +63,7 @@ class LibraryBook {
         (row['category'] as Map<String, dynamic>?)?['name'] as String?,
     publishYear: int.tryParse(row['publish_year'].toString()),
     transactionType: TransactionType.fromJson(row['transaction_type']),
+    isFavorite: row['is_favorite'] == true,
   );
 }
 
@@ -90,6 +93,7 @@ Future<({List<LibraryBook> books, int lastPage})> fetchBookPage(
     'GET',
     categoryId == null ? Endpoints.books : Endpoints.categoryBooks(categoryId),
     language,
+    authenticated: LibraryApi.shared.signedIn,
     query: {
       'page': '$page',
       'available': availableOnly ? '1' : '0',
@@ -113,6 +117,7 @@ Future<LibraryBook> fetchBook(int id, String language) async =>
             'GET',
             Endpoints.book(id),
             language,
+            authenticated: LibraryApi.shared.signedIn,
           ))['data']
           as Map<String, dynamic>,
     );
@@ -123,6 +128,7 @@ searchCatalog(String query, String language) async {
     'GET',
     Endpoints.search,
     language,
+    authenticated: LibraryApi.shared.signedIn,
     query: {'q': query},
   );
   final data = response['data'] as Map<String, dynamic>;

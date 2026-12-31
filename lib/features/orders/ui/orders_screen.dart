@@ -5,6 +5,7 @@ import '../../../core/network/library_api.dart';
 import '../../../core/network/transaction_type.dart';
 import '../../../core/widgets/api_content.dart';
 import '../../../core/widgets/list_cards_skeleton.dart';
+import '../../../core/widgets/empty_illustration.dart';
 import '../data/orders_api.dart';
 
 import 'package:library_app/core/l10n/app_localizations.dart';
@@ -129,21 +130,20 @@ class _OrdersScreenState extends State<OrdersScreen> {
             child: ApiContent<({List<OrderJson> orders, int lastPage})>(
               key: ValueKey((_selectedFilterIndex, _page)),
               load: _load,
-              loading: const ListCardsSkeleton(),
+              loading: const OrdersCardsSkeleton(),
               builder: (context, result, reload) => RefreshIndicator(
                 onRefresh: () async {
                   reload();
                 },
                 child: result.orders.isEmpty && _page == 1
-                    ? Center(
-                        child: Text(
-                          t.noOrdersInCategory,
-                          style: const TextStyle(
-                            color: AppColors.dark,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          EmptyIllustration(
+                            kind: EmptyKind.orders,
+                            title: t.noOrdersInCategory,
                           ),
-                        ),
+                        ],
                       )
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),

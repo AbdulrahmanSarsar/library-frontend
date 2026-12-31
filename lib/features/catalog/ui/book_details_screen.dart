@@ -8,6 +8,8 @@ import 'package:library_app/core/widgets/api_content.dart';
 import 'package:library_app/features/catalog/data/categories_api.dart';
 import 'package:library_app/features/basket/ui/cart_feedback.dart';
 
+import '../../profile/data/favorites_api.dart';
+import '../../../core/network/library_api.dart';
 import 'widget/catalog_book_cover.dart';
 import 'widget/widgets/book_details_skeleton.dart';
 
@@ -17,8 +19,10 @@ class BookDetails extends StatefulWidget {
     this.bookId,
     this.catalogAuthor,
     this.loadBook = fetchBook,
+    this.favoritesApi,
   });
   final int? bookId;
+  final FavoritesApi? favoritesApi;
   final String? catalogAuthor;
   final Future<LibraryBook> Function(int, String) loadBook;
 
@@ -29,6 +33,48 @@ class BookDetails extends StatefulWidget {
 }
 
 class _BookDetailsState extends State<BookDetails> {
+  bool? _favorite;
+  bool _savingFavorite = false;
+  int _loadGeneration = 0;
+  FavoritesApi get _favorites =>
+      widget.favoritesApi ?? FavoritesApi(LibraryApi.shared);
+
+  Future<LibraryBook> _load(String language) async {
+    final generation = ++_loadGeneration;
+    final book = await widget.loadBook(widget.bookId!, language);
+    if (mounted && generation == _loadGeneration && !_savingFavorite) {
+      setState(() => _favorite = book.isFavorite);
+    }
+    return book;
+  }
+
+  Future<void> _toggleFavorite() async {
+    final id = widget.bookId;
+    final current = _favorite;
+    if (id == null || current == null || _savingFavorite) return;
+    setState(() => _savingFavorite = true);
+    try {
+      await _favorites.setFavorite(id, !current, apiLanguage(context));
+      if (mounted) setState(() => _favorite = !current);
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              words(
+                context,
+                'تعذر تحديث المفضلة، حاول مجدداً.',
+                'Could not update favorites. Try again.',
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingFavorite = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -85,22 +131,25 @@ class _BookDetailsState extends State<BookDetails> {
               ),
               child: IconButton(
                 padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.favorite_border_rounded,
-                  color: AppColors.darkest,
+                icon: Icon(
+                  _favorite == true
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: _favorite == true
+                      ? AppColors.primary
+                      : AppColors.darkest,
                   size: 22,
                 ),
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      words(
+                tooltip: _favorite == true
+                    ? words(
                         context,
-                        'المفضلة لسه مو مربوطة.',
-                        'Favorites are not connected yet.',
-                      ),
-                    ),
-                  ),
-                ),
+                        'إزالة من المفضلة',
+                        'Remove from favorites',
+                      )
+                    : words(context, 'إضافة إلى المفضلة', 'Add to favorites'),
+                onPressed: _favorite == null || _savingFavorite
+                    ? null
+                    : _toggleFavorite,
               ),
             ),
           ),
@@ -118,10 +167,8 @@ class _BookDetailsState extends State<BookDetails> {
             )
           : ApiContent<LibraryBook>(
               key: ValueKey(widget.bookId),
-              load: (language) => widget.loadBook(widget.bookId!, language),
-              loading: const SingleChildScrollView(
-                child: BookDetailsSkeleton(),
-              ),
+              load: _load,
+              loading: const BookDetailsSkeleton(),
               builder: (context, book, retry) => SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

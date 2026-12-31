@@ -248,7 +248,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
       ),
       body: _loading
-          ? const ListCardsSkeleton()
+          ? const NotificationsSkeleton()
           : _failed
           ? AppStateView.error(context, onRetry: () => _load(_page))
           : RefreshIndicator(

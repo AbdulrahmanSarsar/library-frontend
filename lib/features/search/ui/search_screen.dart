@@ -6,7 +6,7 @@ import 'package:library_app/features/catalog/ui/book_details_screen.dart';
 import 'package:library_app/features/catalog/ui/category_books_screen.dart';
 
 import 'package:library_app/core/widgets/api_content.dart';
-import 'package:library_app/core/widgets/app_state_view.dart';
+import 'package:library_app/core/widgets/empty_illustration.dart';
 import 'package:library_app/features/catalog/data/categories_api.dart';
 
 import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
@@ -131,7 +131,19 @@ class _SearchScreenState extends State<SearchScreen> {
                   builder: (context, result, retry) {
                     final books = result.books;
                     if (books.isEmpty && result.categories.isEmpty) {
-                      return AppStateView.empty(context);
+                      return EmptyIllustration(
+                        kind: EmptyKind.search,
+                        title: words(
+                          context,
+                          'لا توجد نتائج',
+                          'No results found',
+                        ),
+                        subtitle: words(
+                          context,
+                          'جرّب اسم كتاب أو مؤلف آخر.',
+                          'Try another book title or author.',
+                        ),
+                      );
                     }
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,6 +292,20 @@ class _SearchScreenState extends State<SearchScreen> {
                       ],
                     );
                   },
+                ),
+              if (_term.isEmpty && _recent.isEmpty)
+                EmptyIllustration(
+                  kind: EmptyKind.search,
+                  title: words(
+                    context,
+                    'اكتشف كتابك القادم',
+                    'Find your next book',
+                  ),
+                  subtitle: words(
+                    context,
+                    'ابحث عن عنوان أو مؤلف أو تصنيف.',
+                    'Search by title, author or category.',
+                  ),
                 ),
               const SizedBox(height: 14),
               Text(

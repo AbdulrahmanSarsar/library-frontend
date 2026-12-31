@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/api_content.dart';
+import '../../../core/widgets/empty_illustration.dart';
 
 import 'package:library_app/features/catalog/ui/widget/catalog_book_cover.dart';
 
@@ -114,14 +115,13 @@ class _CartScreenState extends State<CartScreen> {
         ],
       ),
       body: items.isEmpty
-          ? Center(
-              child: Text(
-                words(context, 'السلة فارغة حالياً', 'Your cart is empty'),
-                style: const TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+          ? EmptyIllustration(
+              kind: EmptyKind.cart,
+              title: words(context, 'سلة الكتب فارغة', 'Your cart is empty'),
+              subtitle: words(
+                context,
+                'أضف كتاباً من المكتبة للبدء.',
+                'Add a book from the library to get started.',
               ),
             )
           : SingleChildScrollView(

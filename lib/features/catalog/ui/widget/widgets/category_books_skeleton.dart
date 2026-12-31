@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:library_app/core/widgets/shimmer_skeletons.dart';
+import 'package:library_app/core/widgets/list_cards_skeleton.dart';
 
 class CategoryBooksSkeleton extends StatelessWidget {
   final bool showFilters;
@@ -38,30 +39,7 @@ class CategoryBooksSkeleton extends StatelessWidget {
                 mainAxisSpacing: 16,
                 childAspectRatio: 0.62,
               ),
-              itemBuilder: (_, __) => const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SkeletonBox(
-                      width: double.infinity,
-                      height: double.infinity,
-                      radius: 22,
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  SkeletonBox(width: 120, height: 12, radius: 8),
-                  SizedBox(height: 6),
-                  SkeletonBox(width: 85, height: 10, radius: 8),
-                  SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SkeletonBox(width: 55, height: 10, radius: 8),
-                      SkeletonBox(width: 48, height: 10, radius: 8),
-                    ],
-                  ),
-                ],
-              ),
+              itemBuilder: (_, _) => const BookCardSkeleton(),
             ),
           ],
         ),

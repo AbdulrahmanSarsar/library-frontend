@@ -145,7 +145,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         widget.orderId!,
         language,
       ),
-      loading: const Scaffold(body: SafeArea(child: ListCardsSkeleton())),
+      loading: Scaffold(
+        backgroundColor: AppColors.lightest,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text(words(context, 'تفاصيل الطلب', 'Order details')),
+        ),
+        body: const OrderDetailsSkeleton(),
+      ),
       builder: (_, order, reload) => _scaffold(t, order, reload),
     );
   }

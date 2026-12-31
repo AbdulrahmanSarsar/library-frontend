@@ -51,7 +51,7 @@ class _SessionGateState extends State<SessionGate> {
             body: SafeArea(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: ListCardsSkeleton(),
+                child: ProfileSkeleton(),
               ),
             ),
           );
