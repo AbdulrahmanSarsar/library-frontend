@@ -162,75 +162,96 @@ void main() {
     },
   );
 
-  for (final mixed in [false, true]) {
-    testWidgets(
-      'checkout with ${mixed ? "mixed" : "sale-only"} cart sends correct payload and success date',
-      (tester) async {
-        await tester.binding.setSurfaceSize(const Size(390, 850));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        final date = DateTime.now()
-            .add(const Duration(days: 10))
-            .toIso8601String()
-            .split('T')
-            .first;
-        final cart = LibraryCart.shared;
-        cart.add(sale);
-        if (mixed) cart.add(rent);
-        var submitted = false;
-        final api = LibraryApi(
-          baseUrl: 'https://library.test/api/v1',
-          client: MockClient((request) async {
-            if (request.url.path.endsWith('/login')) {
-              return reply(200, {'token': 'test-token'});
-            }
-            if (request.url.path.endsWith('/auth/me')) {
-              return reply(200, {
-                'address': {
-                  'address_text': 'Test address',
-                  'latitude': 33.5,
-                  'longitude': 36.3,
-                },
-              });
-            }
-            expect(request.url.path, '/api/v1/orders');
-            final body = jsonDecode(request.body);
-            expect(body['items'], [
-              {'book_id': 2, 'quantity': 1, 'return_date': null},
-              if (mixed) {'book_id': 1, 'quantity': 1, 'return_date': date},
-            ]);
-            submitted = true;
-            return reply(201, {'code': 'ORD-12'});
-          }),
-        );
-        await api.authenticate('/auth/login', {}, 'en');
-        await tester.pumpWidget(
-          app(
-            CheckoutScreen(
-              totalBooks: mixed ? 2 : 1,
-              totalPrice: mixed ? 70 : 50,
-              dates: {if (mixed) 1: date},
-              api: api,
+  for (final method in ['cash_on_delivery', 'card', 'e_wallet']) {
+    for (final mixed in [false, true]) {
+      testWidgets(
+        'checkout with $method and ${mixed ? "mixed" : "sale-only"} cart sends correct payload and success date',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(390, 850));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          final date = DateTime.now()
+              .add(const Duration(days: 10))
+              .toIso8601String()
+              .split('T')
+              .first;
+          final cart = LibraryCart.shared;
+          cart.add(sale);
+          if (mixed) cart.add(rent);
+          var submitted = false;
+          final api = LibraryApi(
+            baseUrl: 'https://library.test/api/v1',
+            client: MockClient((request) async {
+              if (request.url.path.endsWith('/login')) {
+                return reply(200, {'token': 'test-token'});
+              }
+              if (request.url.path.endsWith('/auth/me')) {
+                return reply(200, {
+                  'address': {
+                    'address_text': 'Test address',
+                    'latitude': 33.5,
+                    'longitude': 36.3,
+                  },
+                });
+              }
+              expect(request.url.path, '/api/v1/orders');
+              final body = jsonDecode(request.body);
+              expect(body['payment_method'], method);
+              for (final key in [
+                'card_holder',
+                'card_last4',
+                'wallet_number',
+              ]) {
+                expect(body.containsKey(key), isFalse);
+              }
+              expect(body['items'], [
+                {'book_id': 2, 'quantity': 1, 'return_date': null},
+                if (mixed) {'book_id': 1, 'quantity': 1, 'return_date': date},
+              ]);
+              submitted = true;
+              return reply(201, {'code': 'ORD-12'});
+            }),
+          );
+          await api.authenticate('/auth/login', {}, 'en');
+          await tester.pumpWidget(
+            app(
+              CheckoutScreen(
+                totalBooks: mixed ? 2 : 1,
+                totalPrice: mixed ? 70 : 50,
+                dates: {if (mixed) 1: date},
+                api: api,
+              ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        final confirm = find.text(
-          AppLocalizations.of(tester.element(find.byType(CheckoutScreen)))!
-              .confirmOrder,
-        );
-        await tester.ensureVisible(confirm);
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
-        expect(submitted, isTrue);
-        expect(find.byType(OrderSuccessScreen), findsOneWidget);
-        final success = tester.widget<OrderSuccessScreen>(
-          find.byType(OrderSuccessScreen),
-        );
-        expect(success.earliestReturnDate, mixed ? isNotNull : isNull);
-        expect(cart.lines, isEmpty);
-        expect(tester.takeException(), isNull);
-      },
-    );
+          );
+          await tester.pumpAndSettle();
+          if (method != 'cash_on_delivery') {
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(CheckoutScreen)),
+            )!;
+            final option = find.text(
+              method == 'card' ? l10n.bankCard : l10n.eWallet,
+            );
+            await tester.ensureVisible(option);
+            await tester.tap(option);
+            await tester.pumpAndSettle();
+          }
+          final confirm = find.text(
+            AppLocalizations.of(tester.element(find.byType(CheckoutScreen)))!
+                .confirmOrder,
+          );
+          await tester.ensureVisible(confirm);
+          await tester.tap(confirm);
+          await tester.pumpAndSettle();
+          expect(submitted, isTrue);
+          expect(find.byType(OrderSuccessScreen), findsOneWidget);
+          final success = tester.widget<OrderSuccessScreen>(
+            find.byType(OrderSuccessScreen),
+          );
+          expect(success.earliestReturnDate, mixed ? isNotNull : isNull);
+          expect(cart.lines, isEmpty);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   }
 
   testWidgets(
